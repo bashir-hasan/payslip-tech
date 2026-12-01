@@ -27,6 +27,7 @@ return [
     ['GET', '/blog', 'public_blog'],
     ['GET', '/blog/feed.xml', 'blog_feed'],
     ['GET', '/blog/([^/]{1,200})', 'public_post'],
+    ['GET', '/whats-new', 'public_whats_new'],
     ['GET', '/privacy', 'public_privacy'],
     ['GET', '/terms', 'public_terms'],
     ['GET', '/cookies', 'public_cookies'],

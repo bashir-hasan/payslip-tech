@@ -25,7 +25,7 @@ function seo_robots(): void
 function seo_sitemap(): void
 {
     header('Content-Type: application/xml; charset=utf-8');
-    $pages = ['/' => ['1.0', 'weekly'], '/verify' => ['0.9', 'monthly'], '/developers' => ['0.7', 'monthly'], '/register' => ['0.6', 'monthly'], '/privacy' => ['0.3', 'yearly'], '/terms' => ['0.3', 'yearly']];
+    $pages = ['/' => ['1.0', 'weekly'], '/verify' => ['0.9', 'monthly'], '/developers' => ['0.7', 'monthly'], '/whats-new' => ['0.5', 'weekly'], '/register' => ['0.6', 'monthly'], '/privacy' => ['0.3', 'yearly'], '/terms' => ['0.3', 'yearly']];
     $last = date('Y-m-d', max(filemtime(APP . '/views/public/home.php'), filemtime(APP . '/lang/bn.php')));
     echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
     echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' . "\n";

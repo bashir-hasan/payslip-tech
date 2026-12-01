@@ -7,7 +7,7 @@ declare(strict_types=1);
  * Open Graph + Twitter cards and JSON-LD structured data. Admins can override per page.
  */
 
-const SEO_PAGES = ['home' => '/', 'verify' => '/verify', 'developers' => '/developers', 'privacy' => '/privacy', 'terms' => '/terms', 'cookies' => '/cookies', 'dpa' => '/dpa', 'accessibility' => '/accessibility', 'register' => '/register', 'login' => '/login', 'blog' => '/blog'];
+const SEO_PAGES = ['home' => '/', 'verify' => '/verify', 'developers' => '/developers', 'privacy' => '/privacy', 'terms' => '/terms', 'cookies' => '/cookies', 'dpa' => '/dpa', 'accessibility' => '/accessibility', 'register' => '/register', 'login' => '/login', 'blog' => '/blog', 'whats-new' => '/whats-new'];
 
 function seo_override(string $page, string $field): ?string
 {

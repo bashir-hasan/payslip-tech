@@ -15,6 +15,7 @@ $heroAmt = fn($v) => currency_symbol($heroCur) . money_fmt(round($v * ($heroCur 
         <?php if ($demo): ?><a class="btn btn-light btn-lg" href="<?= e(url('/demo')) ?>"><?= icon('eye') ?> <?= e(t('Try the live demo')) ?></a><?php endif; ?>
         <a class="btn btn-ghost btn-lg" data-track="cta_verify" data-track-meta="hero" href="<?= e(url('/verify')) ?>"><?= icon('qr') ?> <?= e(t('Verify a payslip')) ?></a>
       </div>
+      <?php if (!empty($sample)): ?><p class="hero-sample"><?= icon('qr', 15) ?> <?= e(t('See a real check:')) ?> <a data-track="sample_verify" href="<?= e(url('/v/' . $sample)) ?>"><?= e(t('verify a sample payslip')) ?> <span class="mono"><?= e($sample) ?></span></a></p><?php endif; ?>
       <div class="hero-trust">
         <span><?= icon('check', 16) ?> <?= e(t('No credit card')) ?></span>
         <span><?= icon('check', 16) ?> <?= e(t('20 currencies')) ?></span>
@@ -54,6 +55,32 @@ $heroAmt = fn($v) => currency_symbol($heroCur) . money_fmt(round($v * ($heroCur 
   </div>
 </section>
 <?php endif; ?>
+
+<?php require_once APP . '/changelog.php'; $rel = changelog()[0]; ?>
+<section class="container" style="margin-top:18px">
+  <div class="open-band">
+    <div><b class="mono">v<?= e(APP_VERSION) ?></b><span><?= e(t('current version')) ?></span></div>
+    <div><b><?= e(date('j M Y', strtotime($rel[1]))) ?></b><span><?= e(t('last updated')) ?></span></div>
+    <div><b>20</b><span><?= e(t('currencies and local payslip terms')) ?></span></div>
+    <div><b><?= e(t('Free')) ?></b><span><?= e(t('for anyone who verifies a payslip')) ?></span></div>
+    <a class="btn btn-light" href="<?= e(url('/whats-new')) ?>"><?= e(t("See what's new")) ?> <?= icon('arrow-right') ?></a>
+  </div>
+</section>
+
+<section class="section" style="padding-bottom:0">
+  <div class="container">
+    <div class="video-card">
+      <div class="video-copy">
+        <span class="kicker"><?= e(t('See it in action')) ?></span>
+        <h2><?= e(t('From payroll to a verified payslip in 84 seconds.')) ?></h2>
+        <p><?= e(t('Built in Dhaka, Bangladesh, and verified worldwide. Watch an employer issue a payslip and a bank officer check it with one scan.')) ?></p>
+      </div>
+      <video controls preload="none" playsinline poster="<?= e(asset('media/payslip-demo-poster.jpg')) ?>" aria-label="<?= e(t('PaySlip.tech product demo video')) ?>">
+        <source src="<?= e(asset('media/payslip-demo.mp4')) ?>" type="video/mp4">
+      </video>
+    </div>
+  </div>
+</section>
 
 <section class="section" style="padding-bottom:0">
   <div class="container">

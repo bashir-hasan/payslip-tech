@@ -15,10 +15,22 @@ function public_home(): void
         'seo_page' => 'home',
         'description' => default_description(),
         'stats' => $stats,
+        'sample' => (string)db_val("SELECT code FROM payslips WHERE company_id = ? AND status = 'issued' AND code IS NOT NULL ORDER BY id DESC LIMIT 1", [$demo]),
         'faqs' => $faqs,
         'plans' => plans(),
         'demo' => (bool)setting('demo_enabled', '0'),
         'jsonld' => [jsonld_software(), jsonld_faq($faqs)],
+    ]);
+}
+
+function public_whats_new(): void
+{
+    require_once APP . '/changelog.php';
+    render('public/whats_new', [
+        'title' => t("What's new"),
+        'seo_page' => 'whats-new',
+        'description' => t('Every PaySlip.tech release: new features, fixes and improvements, newest first.'),
+        'releases' => changelog(),
     ]);
 }
 

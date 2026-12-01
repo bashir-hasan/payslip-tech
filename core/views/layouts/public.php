@@ -35,6 +35,7 @@
       <a href="<?= e(url('/verify')) ?>"><?= e(t('Verify')) ?></a>
       <a href="<?= e(url('/blog')) ?>"><?= e(t('Blog')) ?></a>
       <a href="<?= e(url('/developers')) ?>"><?= e(t('API')) ?></a>
+      <a href="<?= e(url('/whats-new')) ?>"><?= e(t("What's new")) ?></a>
       <a href="<?= e(url('/privacy')) ?>"><?= e(t('Privacy')) ?></a>
       <a href="<?= e(url('/terms')) ?>"><?= e(t('Terms')) ?></a>
       <a href="<?= e(url('/cookies')) ?>"><?= e(t('Cookies')) ?></a>
