@@ -5,7 +5,7 @@ declare(strict_types=1);
  * Lightweight automatic database migrations.
  * Runs once per version bump; safe to run repeatedly (every step checks before altering).
  */
-const DB_VERSION = 15;
+const DB_VERSION = 16;
 
 function column_exists(string $table, string $column): bool
 {
@@ -428,6 +428,11 @@ function run_migrations(): void
                 try { if (db()->inTransaction()) db()->rollBack(); } catch (Throwable $e2) {}
             }
         }
+    }
+    if ($current < 16) {
+        // Fill the demo company's leave, loans, letters and salary history if they are missing (safe to repeat)
+        require_once APP . '/seed.php';
+        try { enrich_demo(); } catch (Throwable $e) { error_log('enrich_demo: ' . $e->getMessage()); }
     }
     db_exec("REPLACE INTO settings (k, v) VALUES ('db_version', ?)", [(string)DB_VERSION]);
 }

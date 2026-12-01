@@ -7,7 +7,7 @@ declare(strict_types=1);
  */
 define('ROOT', __DIR__);
 define('APP', __DIR__ . '/core');
-define('APP_VERSION', '2.3.3');
+define('APP_VERSION', '2.3.4');
 
 $installed = is_file(ROOT . '/config.php');
 $errors = [];
