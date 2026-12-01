@@ -422,6 +422,7 @@ function run_migrations(): void
                 company_erase((int)$demo['company_id']);
                 require_once APP . '/seed.php';
                 seed_demo();
+                enrich_demo();
             } catch (Throwable $e) {
                 error_log('demo reseed: ' . $e->getMessage());
                 try { if (db()->inTransaction()) db()->rollBack(); } catch (Throwable $e2) {}

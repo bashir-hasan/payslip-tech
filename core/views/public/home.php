@@ -19,7 +19,6 @@ $heroAmt = fn($v) => currency_symbol($heroCur) . money_fmt(round($v * ($heroCur 
       <div class="hero-trust">
         <span><?= icon('check', 16) ?> <?= e(t('No credit card')) ?></span>
         <span><?= icon('check', 16) ?> <?= e(t('20 currencies')) ?></span>
-        <span><?= icon('check', 16) ?> <?= e(t('20 currencies, any country')) ?></span>
         <span><?= icon('check', 16) ?> <?= e(t('Works on any phone')) ?></span>
       </div>
     </div>

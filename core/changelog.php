@@ -3,7 +3,7 @@
 function changelog(): array
 {
     return [
-        ['2.3.2', '2026-12-02', 'Plans and demo company updated', [
+        ['2.3.3', '2026-12-02', 'Plans and demo company updated', [
             'Pricing plans no longer mention regional wallets; features now read Bank & mobile-money payment files.',
             'The demo company is now the international Brightline Studio on existing installs.',
         ]],
