@@ -366,6 +366,7 @@ function emp_payslip_revoke(string $id): void
     }
     db_update('payslips', ['status' => 'revoked', 'revoked_at' => now(), 'revoke_reason' => $reason], 'id = ?', [$p['id']]);
     log_activity((int)$c['id'], 'Revoked payslip ' . $p['code']);
+    webhook_emit((int)$c['id'], 'payslip.revoked', ['code' => $p['code'], 'reason' => $reason]);
     flash('success', sprintf(t('Payslip %s revoked. Verifiers will now see it as revoked.'), $p['code']));
     back('/app/payslips');
 }

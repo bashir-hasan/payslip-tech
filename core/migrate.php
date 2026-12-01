@@ -5,7 +5,7 @@ declare(strict_types=1);
  * Lightweight automatic database migrations.
  * Runs once per version bump; safe to run repeatedly (every step checks before altering).
  */
-const DB_VERSION = 10;
+const DB_VERSION = 11;
 
 function column_exists(string $table, string $column): bool
 {
@@ -330,6 +330,51 @@ function run_migrations(): void
             last_at DATETIME NULL,
             PRIMARY KEY (day, bot)
         )$T");
+    }
+    if ($current < 11) {
+        // v2.2: company API keys, webhooks, payroll audit settings
+        $T = ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
+        db()->exec("CREATE TABLE IF NOT EXISTS api_keys (
+            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            company_id INT UNSIGNED NOT NULL,
+            name VARCHAR(80) NOT NULL,
+            prefix VARCHAR(16) NOT NULL,
+            key_hash CHAR(64) NOT NULL,
+            created_by INT UNSIGNED NULL,
+            created_at DATETIME NOT NULL,
+            last_used_at DATETIME NULL,
+            revoked_at DATETIME NULL,
+            UNIQUE KEY uq_api_key (key_hash),
+            KEY idx_api_company (company_id)
+        )$T");
+        db()->exec("CREATE TABLE IF NOT EXISTS webhooks (
+            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            company_id INT UNSIGNED NOT NULL,
+            url VARCHAR(500) NOT NULL,
+            secret_enc VARCHAR(255) NOT NULL,
+            events VARCHAR(255) NOT NULL,
+            active TINYINT(1) NOT NULL DEFAULT 1,
+            created_at DATETIME NOT NULL,
+            KEY idx_wh_company (company_id)
+        )$T");
+        db()->exec("CREATE TABLE IF NOT EXISTS webhook_deliveries (
+            id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            webhook_id INT UNSIGNED NOT NULL,
+            company_id INT UNSIGNED NOT NULL,
+            event VARCHAR(40) NOT NULL,
+            event_id VARCHAR(40) NOT NULL,
+            payload MEDIUMTEXT NOT NULL,
+            attempts TINYINT UNSIGNED NOT NULL DEFAULT 0,
+            status VARCHAR(12) NOT NULL DEFAULT 'pending',
+            last_code SMALLINT NULL,
+            last_error VARCHAR(255) NULL,
+            next_attempt_at DATETIME NOT NULL,
+            delivered_at DATETIME NULL,
+            created_at DATETIME NOT NULL,
+            KEY idx_wd_due (status, next_attempt_at),
+            KEY idx_wd_company (company_id, id)
+        )$T");
+        if (!column_exists('companies', 'audit_ai')) db()->exec('ALTER TABLE `companies` ADD COLUMN `audit_ai` TEXT NULL');
     }
     db_exec("REPLACE INTO settings (k, v) VALUES ('db_version', ?)", [(string)DB_VERSION]);
 }

@@ -30,15 +30,15 @@ function role_allows(string $role, string $method, string $path): bool
     if ($role === 'owner') return true;
     $path = '/' . trim($path, '/');
     // Owner-only areas
-    foreach (['#^/app/(billing|settings|team|automation)(/|$)#'] as $re) if (preg_match($re, $path)) return false;
+    foreach (['#^/app/(billing|settings|team|automation|developers)(/|$)#'] as $re) if (preg_match($re, $path)) return false;
     if ($method === 'GET') return true; // everyone in the team can look
     $rules = [
         'hr' => [
             '#^/app/employees(/|$)#', '#^/app/leave(/|$)#', '#^/app/loans(/|$)#', '#^/app/documents(/|$)#', '#^/app/assistant(/|$)#',
-            '#^/app/payroll/create$#', '#^/app/payroll/\d+/slip/\d+$#', '#^/app/payroll/\d+/(submit|delete|bonus|paste)$#',
+            '#^/app/payroll/create$#', '#^/app/payroll/\d+/slip/\d+$#', '#^/app/payroll/\d+/(submit|delete|bonus|paste|ai-review)$#',
         ],
         'accountant' => [
-            '#^/app/documents(/|$)#', '#^/app/payroll/\d+/(finalize|email|reject)$#', '#^/app/payslips/\d+/revoke$#',
+            '#^/app/documents(/|$)#', '#^/app/payroll/\d+/(finalize|email|reject|ai-review)$#', '#^/app/payslips/\d+/revoke$#',
         ],
     ];
     foreach ($rules[$role] ?? [] as $re) if (preg_match($re, $path)) return true;

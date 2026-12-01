@@ -58,10 +58,11 @@ send_security_headers($appCode);
             $link('/app/leave', 'leave', 'calendar', t('Leave & attendance'), $lp ?: null)
             . $link('/app/loans', 'loans', 'bank', t('Loans & advances'))
             . $link('/app/documents', 'documents', 'award', t('Documents'), $dr ?: null)) ?>
-        <?= $group('automation', t('Automation'), ['assistant', 'automation', 'import'],
+        <?= $group('automation', t('Automation'), ['assistant', 'automation', 'import', 'developers'],
             $link('/app/assistant', 'assistant', 'zap', t('Smart assistant'))
             . (company_role($cu) === 'owner' ? $link('/app/automation', 'automation', 'clock', t('Auto payroll')) : '')
-            . $link('/app/employees/import', 'import', 'upload', t('Smart import'))) ?>
+            . $link('/app/employees/import', 'import', 'upload', t('Smart import'))
+            . (company_role($cu) === 'owner' ? $link('/app/developers', 'developers', 'code', t('Developers')) : '')) ?>
         <?php if (company_role($cu) === 'owner'): ?>
         <?= $group('company', t('Company'), ['settings', 'team', 'billing'],
             $link('/app/settings', 'settings', 'settings', t('Settings'))

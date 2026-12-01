@@ -41,6 +41,7 @@ function cron_web(string $token): void
     foreach (run_automation() as $line) echo $line, "\n";
     foreach (run_reminders() as $line) echo $line, "\n";
     foreach (run_retention() as $line) echo $line, "\n";
+    foreach (run_webhooks() as $line) echo $line, "\n";
     echo 'Done at ', date('c'), "\n";
     exit;
 }

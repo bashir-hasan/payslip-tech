@@ -24,6 +24,7 @@
       <p class="small muted" style="margin:10px 0 0"><?= e(t('To prevent fraud we record each check (time, IP address, browser) and show the employer that their document was checked. IP addresses are removed after 6 months.')) ?> <a href="<?= e(url('/privacy#data')) ?>"><?= e(t('Privacy Policy')) ?></a></p>
     </form>
   </div>
+  <p class="center small muted" style="margin-top:14px"><?= e(t('Have a PDF or photo instead?')) ?> <a href="<?= e(url('/check')) ?>"><?= e(t('Check a payslip file')) ?></a></p>
   <div class="grid grid-3" style="margin-top:20px">
     <div class="card card-pad"><b class="row" style="gap:8px;color:var(--ok)"><?= icon('check-circle') ?> <?= e(t('Genuine')) ?></b><p class="small muted" style="margin:6px 0 0"><?= e(t('Issued by the employer and unchanged since.')) ?></p></div>
     <div class="card card-pad"><b class="row" style="gap:8px;color:var(--warn)"><?= icon('ban') ?> <?= e(t('Revoked')) ?></b><p class="small muted" style="margin:6px 0 0"><?= e(t('The employer withdrew this payslip.')) ?></p></div>

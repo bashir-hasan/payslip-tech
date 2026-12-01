@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 define('ROOT', dirname(__DIR__));
 define('APP', __DIR__);
-define('APP_VERSION', '2.1.0');
+define('APP_VERSION', '2.2.0');
 
 if (!is_file(ROOT . '/config.php')) {
     header('Location: ' . rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/')), '/') . '/install.php');
@@ -38,6 +38,9 @@ require APP . '/documents.php';
 require APP . '/extras.php';
 require APP . '/agents.php';
 require APP . '/analytics.php';
+require APP . '/verifytools.php';
+require APP . '/integrations.php';
+require APP . '/audit.php';
 
 // Security: headers, hardened session, strict CSP by default (public layout may relax it)
 base_security_headers();

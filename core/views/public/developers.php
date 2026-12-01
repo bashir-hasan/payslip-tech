@@ -67,3 +67,14 @@ curl <?= e($base) ?>PS-7KQM-4XHD?verifier=bank</pre>
   <p><?= e(t('120 requests per hour per IP address. Contact us for higher limits.')) ?></p>
   <?php if ($se = setting('support_email')): ?><p><a class="btn btn-dark" href="mailto:<?= e($se) ?>?subject=API%20access"><?= icon('mail') ?> <?= e(t('Contact us about API access')) ?></a></p><?php endif; ?>
 </div>
+
+<section class="section" id="bulk" style="padding-top:0">
+  <div class="container" style="max-width:820px">
+    <h2>Bulk verification</h2>
+    <p>Lenders and HR teams can check up to 50 codes in one request. No key needed; 30 requests per hour per IP address. Each check is logged for the employer, as with single checks.</p>
+    <pre class="code"><code>curl -X POST <?= e(site_origin()) ?>/api/v1/verify/bulk \
+  -H "Content-Type: application/json" \
+  -d '{"codes":["PS-XXXX-XXXX","DC-XXXX-XXXX"],"verifier":"bank"}'</code></pre>
+    <p>The response has <code>summary</code> (counts of valid, revoked, tampered and not_found) and a <code>results</code> array in the same order, each with the employer, period and employer trust level.</p>
+  </div>
+</section>

@@ -13,6 +13,13 @@ Run payroll, issue QR-signed payslips in 20 currencies, and let banks, landlords
   <a href="https://payslip.tech/blog">Guides</a>
 </p>
 
+<p align="center">
+  <a href="https://github.com/bashir-hasan/payslip-tech/actions"><img src="https://github.com/bashir-hasan/payslip-tech/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/PHP-8.1%2B-777bb4" alt="PHP 8.1+">
+  <img src="https://img.shields.io/badge/version-2.2.0-0b7a70" alt="Version 2.2.0">
+  <a href="ROADMAP.md"><img src="https://img.shields.io/badge/roadmap-public-blue" alt="Roadmap"></a>
+</p>
+
 ---
 
 ## The problem
@@ -59,6 +66,14 @@ Every payslip issued on PaySlip.tech carries a unique code, a QR code and an HMA
 
 **Verifiers**
 - Free web verification and a JSON API (`GET /api/v1/verify/{CODE}`); bank account numbers are never exposed
+- **Bulk verification**: `POST /api/v1/verify/bulk` checks up to 50 codes per request
+- **Payslip file checker** at `/check`: upload a PDF or a photo of the QR code and the code is found and verified
+- **Income API**: lenders read an employee's proof-of-income link as JSON (`GET /api/v1/income/{token}`), limited to what the employee chose to share
+
+**Automation (v2.2)**
+- Company API keys (read-only) and signed webhooks: `payroll.finalized`, `payslip.issued`, `payslip.revoked`, `payslip.verified`
+- AI payroll review using the company's own OpenAI, Anthropic or Gemini key; only employee codes and amounts are sent
+- Accounting journal CSV export for every finalised payroll
 
 **Platform**
 - Free plan plus paid plans billed through Polar, with monthly limits per plan
@@ -74,6 +89,10 @@ Every payslip issued on PaySlip.tech carries a unique code, a QR code and an HMA
 | <img src="docs/screenshots/dash_light.jpg" alt="Employer dashboard"> | <img src="docs/screenshots/doc_d.jpg" alt="Payslip with QR code"> |
 | <img src="docs/screenshots/verify_d.jpg" alt="Verification result"> | <img src="docs/screenshots/assistant.jpg" alt="Smart assistant"> |
 | <img src="docs/screenshots/chat_light.jpg" alt="Live chat bot"> | <img src="docs/screenshots/post_light.jpg" alt="Blog article"> |
+
+## Project
+
+[Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md) · [What's new](https://payslip.tech/whats-new)
 
 ## Security
 

@@ -3,6 +3,15 @@
 function changelog(): array
 {
     return [
+        ['2.2.0', '2026-12-02', 'Automation: API keys, webhooks, bulk verify and AI review', [
+            'Bulk verification API: check up to 50 codes in one request, free for lenders and HR teams.',
+            'Check a payslip file: upload a PDF or a photo of the QR code and we find and verify the code.',
+            'Company API keys with read-only access to employees, payroll runs and payslips.',
+            'Signed webhooks for payroll.finalized, payslip.issued, payslip.revoked and payslip.verified, with automatic retries.',
+            'Income API: lenders can read an employee\'s proof-of-income link as JSON, only as much as the employee allows.',
+            'AI payroll review with your own OpenAI, Anthropic or Gemini key. Only employee codes and amounts are sent.',
+            'More checks before issuing: shared bank accounts and big swings in total pay. Accounting journal CSV export.',
+        ]],
         ['2.1.0', '2026-12-02', 'Proof and story on the homepage', [
             'New public "What\'s new" page (this one) so you can see every release.',
             'Homepage band showing the live version and last update date.',

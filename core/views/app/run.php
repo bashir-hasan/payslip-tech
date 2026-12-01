@@ -1,4 +1,4 @@
-<?php $co = db_one('SELECT * FROM companies WHERE id = ?', [$run['company_id']]); $checks = $run['status'] === 'draft' && plan_allows($co, 'checks') ? run_checks($co, $run) : []; $canWa = plan_allows($co, 'whatsapp'); $payLang = $co['payslip_lang'] ?? 'en';
+<?php $co = db_one('SELECT * FROM companies WHERE id = ?', [$run['company_id']]); $checks = $run['status'] === 'draft' && plan_allows($co, 'checks') ? array_merge(run_checks($co, $run), audit_extra($co, $run)) : []; $canWa = plan_allows($co, 'whatsapp'); $payLang = $co['payslip_lang'] ?? 'en';
 $draft = $run['status'] === 'draft'; $canFin = can_do('finalize'); $canEdit = can_do('edit_payroll'); $submitter = $run['submitted_by'] ? db_val('SELECT name FROM users WHERE id = ?', [$run['submitted_by']]) : null; $approver = $run['approved_by'] ? db_val('SELECT name FROM users WHERE id = ?', [$run['approved_by']]) : null; ?>
 <div class="page-head">
   <div>
@@ -8,6 +8,8 @@ $draft = $run['status'] === 'draft'; $canFin = can_do('finalize'); $canEdit = ca
   </div>
   <div class="row">
     <a class="btn btn-light" href="<?= e(url('/app/payroll/' . $run['id'] . '/export')) ?>"><?= icon('download') ?> <?= e(t('Payment sheet (CSV)')) ?></a>
+    <?php if (!$draft): ?><a class="btn btn-light" href="<?= e(url('/app/payroll/' . $run['id'] . '/journal')) ?>"><?= icon('download') ?> <?= e(t('Accounting journal (CSV)')) ?></a><?php endif; ?>
+    <?php if ($draft): ?><form method="post" action="<?= e(url('/app/payroll/' . $run['id'] . '/ai-review')) ?>"><?= csrf_field() ?><button class="btn btn-light"><?= icon('zap') ?> <?= e(t('AI review')) ?></button></form><?php endif; ?>
     <?php if ($draft && $canEdit): ?>
       <form method="post" action="<?= e(url('/app/payroll/' . $run['id'] . '/delete')) ?>" data-confirm="<?= e(t('Delete this draft payroll? This cannot be undone.')) ?>"><?= csrf_field() ?><button class="btn btn-danger"><?= icon('trash') ?> <?= e(t('Delete draft')) ?></button></form>
     <?php endif; ?>
@@ -47,6 +49,11 @@ $draft = $run['status'] === 'draft'; $canFin = can_do('finalize'); $canEdit = ca
     <a class="btn btn-light btn-sm" href="<?= e(url('/app/payroll/' . $run['id'] . '/payfile/mfs')) ?>"><?= icon('wallet', 15) ?> <?= e(t('bKash / Nagad / Rocket')) ?><?= plan_pill($co, 'payment_file') ?></a>
     <a class="btn btn-light btn-sm" href="<?= e(url('/app/payroll/' . $run['id'] . '/payfile/cash')) ?>"><?= icon('file', 15) ?> <?= e(t('Cash sheet')) ?><?= plan_pill($co, 'payment_file') ?></a>
   </div>
+<?php endif; ?>
+<?php $air = $_SESSION['_ai_review'] ?? null; if ($air && (int)$air['run'] === (int)$run['id']): unset($_SESSION['_ai_review']); ?>
+  <div class="alert <?= $air['error'] ? 'alert-warn' : 'alert-info' ?>" style="align-items:flex-start"><?= icon('zap') ?><div style="min-width:0"><b><?= e($air['error'] ? t('AI review failed') : t('AI review (from your own AI key)')) ?></b>
+    <div style="margin-top:6px;white-space:pre-wrap"><?= e($air['error'] ?: $air['text']) ?></div>
+    <?php if (!$air['error']): ?><p class="small muted" style="margin:8px 0 0"><?= e(t('AI can be wrong. Treat this as a second pair of eyes and check the figures yourself.')) ?></p><?php endif; ?></div></div>
 <?php endif; ?>
 <?php if ($draft && $checks): $warn = count(array_filter($checks, fn($x) => $x['level'] === 'warn')); ?>
   <div class="alert <?= $warn ? 'alert-warn' : 'alert-info' ?>"><?= icon('alert') ?><div><b><?= e($warn ? sprintf(t('%s things to check before issuing'), num(count($checks))) : sprintf(t('%s notes before issuing'), num(count($checks)))) ?></b>

@@ -182,6 +182,8 @@ function verify_lookup(string $code): array
 
 function log_verification(array $res, string $channel, ?string $verifierType = null): void
 {
+    $cid = $res['payslip']['company_id'] ?? ($res['document']['company_id'] ?? null);
+    if ($cid && (int)$cid !== demo_cid()) webhook_emit((int)$cid, 'payslip.verified', ['code' => $res['code'], 'result' => $res['result'], 'channel' => $channel, 'verifier_type' => $verifierType, 'country' => client_country()]);
     db_insert('verifications', [
         'payslip_id' => $res['payslip']['id'] ?? null,
         'document_id' => $res['document']['id'] ?? null,
@@ -291,6 +293,10 @@ function payroll_finalize_run(array $c, array $run): int
     $u = current_user();
     db_update('payroll_runs', ['status' => 'finalized', 'finalized_at' => $issuedAt, 'approved_by' => $u['id'] ?? null], 'id = ?', [$run['id']]);
     $pdo->commit();
+    webhook_emit((int)$c['id'], 'payroll.finalized', ['run_id' => (int)$run['id'], 'period' => $run['period'], 'payslips' => count($slips)]);
+    foreach (db_all("SELECT p.code, p.gross, p.net, e.id AS employee_id, e.emp_code, e.name FROM payslips p JOIN employees e ON e.id = p.employee_id WHERE p.run_id = ? AND p.status = 'issued'", [$run['id']]) as $row) {
+        webhook_emit((int)$c['id'], 'payslip.issued', ['code' => $row['code'], 'period' => $run['period'], 'employee' => ['id' => (int)$row['employee_id'], 'employee_id' => $row['emp_code'], 'name' => $row['name']], 'gross' => (float)$row['gross'], 'net' => (float)$row['net'], 'currency' => $c['currency'] ?? null, 'verify_url' => verify_url($row['code'])]);
+    }
     return count($slips);
 }
 
