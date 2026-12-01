@@ -211,7 +211,7 @@ function openapi_spec(): array
             'schemas' => [
                 'Payslip' => ['type' => 'object', 'properties' => [
                     'employer' => ['type' => 'string'], 'employee_name' => ['type' => 'string'], 'employee_id' => ['type' => 'string'], 'designation' => ['type' => ['string', 'null']],
-                    'period' => ['type' => 'string', 'example' => '2026-10'], 'currency' => ['type' => 'string', 'example' => 'BDT'], 'issued_at' => ['type' => 'string', 'format' => 'date-time'],
+                    'period' => ['type' => 'string', 'example' => '2026-10'], 'currency' => ['type' => 'string', 'example' => 'USD'], 'issued_at' => ['type' => 'string', 'format' => 'date-time'],
                     'fingerprint' => ['type' => 'string'], 'gross' => ['type' => 'number'], 'total_deductions' => ['type' => 'number'], 'net' => ['type' => 'number'],
                     'revoked_at' => ['type' => 'string', 'format' => 'date-time'], 'revoke_reason' => ['type' => 'string'],
                 ]],

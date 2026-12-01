@@ -23,7 +23,6 @@ $tw = setting('seo_twitter');
 <?php else: ?>
 <link rel="canonical" href="<?= e(canonical_url($path)) ?>">
 <link rel="alternate" hreflang="en" href="<?= e(canonical_url($path, 'en')) ?>">
-<link rel="alternate" hreflang="bn" href="<?= e(canonical_url($path, 'bn')) ?>">
 <link rel="alternate" hreflang="x-default" href="<?= e(canonical_url($path, 'en')) ?>">
 <?php endif; ?>
 <link rel="alternate" type="application/rss+xml" title="<?= e(site_name()) ?> Blog" href="<?= e(site_origin() . '/blog/feed.xml') ?>">
@@ -47,8 +46,7 @@ $tw = setting('seo_twitter');
 <?php if (empty($og_image)): ?><meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630"><?php endif; ?>
 <meta property="og:image:alt" content="<?= e(site_name() . ' — ' . t('Verified payslips & pay stubs, worldwide')) ?>">
-<meta property="og:locale" content="<?= ($post_lang ?? lang()) === 'bn' ? 'bn_BD' : 'en_US' ?>">
-<meta property="og:locale:alternate" content="<?= lang() === 'bn' ? 'en_US' : 'bn_BD' ?>">
+<meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="<?= e($pageTitle) ?>">
 <meta name="twitter:description" content="<?= e($desc) ?>">

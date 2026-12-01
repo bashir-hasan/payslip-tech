@@ -46,7 +46,11 @@ $draft = $run['status'] === 'draft'; $canFin = can_do('finalize'); $canEdit = ca
   <div class="row" style="gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center">
     <span class="small muted"><?= e(t('Payment files:')) ?></span>
     <a class="btn btn-light btn-sm" href="<?= e(url('/app/payroll/' . $run['id'] . '/payfile/bank')) ?>"><?= icon('bank', 15) ?> <?= e(t('Bank transfers')) ?><?= plan_pill($co, 'payment_file') ?></a>
-    <a class="btn btn-light btn-sm" href="<?= e(url('/app/payroll/' . $run['id'] . '/payfile/mfs')) ?>"><?= icon('wallet', 15) ?> <?= e(t('bKash / Nagad / Rocket')) ?><?= plan_pill($co, 'payment_file') ?></a>
+    <a class="btn btn-light btn-sm" href="<?= e(url('/app/payroll/' . $run['id'] . '/payfile/mfs')) ?>"><?= icon('wallet', 15) ?> <?= e(t('Mobile money')) ?><?= plan_pill($co, 'payment_file') ?></a>
+    <a class="btn btn-light btn-sm" href="<?= e(url('/app/payroll/' . $run['id'] . '/export/wise')) ?>"><?= icon('download', 15) ?> <?= e(t('Wise batch CSV')) ?></a>
+    <a class="btn btn-light btn-sm" href="<?= e(url('/app/payroll/' . $run['id'] . '/export/mobile')) ?>"><?= icon('download', 15) ?> <?= e(t('Mobile money CSV')) ?></a>
+    <a class="btn btn-light btn-sm" href="<?= e(url('/app/payroll/' . $run['id'] . '/export/quickbooks')) ?>"><?= icon('download', 15) ?> <?= e(t('QuickBooks journal')) ?></a>
+    <a class="btn btn-light btn-sm" href="<?= e(url('/app/payroll/' . $run['id'] . '/export/xero')) ?>"><?= icon('download', 15) ?> <?= e(t('Xero journal')) ?></a>
     <a class="btn btn-light btn-sm" href="<?= e(url('/app/payroll/' . $run['id'] . '/payfile/cash')) ?>"><?= icon('file', 15) ?> <?= e(t('Cash sheet')) ?><?= plan_pill($co, 'payment_file') ?></a>
   </div>
 <?php endif; ?>
@@ -104,7 +108,7 @@ $draft = $run['status'] === 'draft'; $canFin = can_do('finalize'); $canEdit = ca
             <button type="button" class="btn btn-light btn-sm" data-dialog="adjust" data-action="<?= e(url('/app/payroll/' . $run['id'] . '/slip/' . $s['id'])) ?>" data-fill='<?= e(json_encode(['name' => $s['name'], 'bonus' => $a['bonus'] ?: '', 'overtime' => $a['overtime'] ?: '', 'loan' => $a['loan'] ?: '', 'other' => $a['other'] ?: '', 'unpaid_days' => $a['unpaid_days'] ?: '', 'note' => $a['note'] ?? ''])) ?>'><?= icon('edit', 15) ?> <?= e(t('Adjust')) ?></button>
             <a class="btn btn-ghost btn-sm btn-icon" href="<?= e(url('/payslip/draft-' . $s['id'])) ?>" title="<?= e(t('Preview')) ?>" target="_blank"><?= icon('eye', 16) ?></a>
           <?php else: ?>
-            <?php $wa = wa_number($s['phone'], $co['country'] ?? 'BD'); if ($s['status'] === 'issued' && $wa): ?>
+            <?php $wa = wa_number($s['phone'], $co['country'] ?? 'US'); if ($s['status'] === 'issued' && $wa): ?>
               <?php if ($canWa): ?><a class="btn btn-ghost btn-sm" href="<?= e(wa_link($wa, wa_payslip_text($co, $s['name'], $run['period'], $s['code'], $payLang))) ?>" target="_blank" rel="noopener" title="<?= e(t('Send on WhatsApp')) ?>"><?= icon('send', 15) ?> WhatsApp</a>
               <?php else: ?><a class="btn btn-ghost btn-sm" href="<?= e(url(billing_enabled() ? '/app/billing' : '/app')) ?>" title="<?= e(t('Send on WhatsApp')) ?>"><?= icon('lock', 14) ?> WhatsApp</a><?php endif; ?>
             <?php endif; ?>

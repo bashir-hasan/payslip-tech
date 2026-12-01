@@ -30,9 +30,7 @@ function chat_poll(): void
 
 function chat_starters(): array
 {
-    return lang() === 'bn'
-        ? ['বেতন স্লিপ কীভাবে যাচাই করব?', 'খরচ কত?', 'কীভাবে শুরু করব?', 'মানুষের সাথে কথা বলতে চাই']
-        : ['How do I verify a payslip?', 'How much does it cost?', 'How do I get started?', 'Talk to a human'];
+    return ['How do I verify a payslip?', 'How much does it cost?', 'How do I get started?', 'Talk to a human'];
 }
 
 /** POST /chat/send {message, name?, email?} with X-CSRF-Token header. */
@@ -56,9 +54,7 @@ function chat_send(): void
     } elseif (kb_wants_human($text)) {
         db_update('chat_sessions', ['status' => 'human'], 'id = ?', [$s['id']]);
         $wa = whatsapp_link(sprintf('Hi! I need help with %s. (chat #%d)', site_name(), $s['id']));
-        $msg = lang() === 'bn'
-            ? 'আমি আমাদের টিমকে জানিয়েছি। এখানেই উত্তর পাবেন' . ($wa ? ', অথবা দ্রুত সাহায্যের জন্য নিচের WhatsApp বাটনে চাপ দিন।' : '।') . ' আপনার ইমেইল দিলে উত্তর মিস করবেন না।'
-            : "I've let our team know. A person will reply here" . ($wa ? ', or tap the WhatsApp button below for a faster answer.' : '.') . ' Leave your email so you do not miss the reply.';
+        $msg = "I've let our team know. A person will reply here" . ($wa ? ', or tap the WhatsApp button below for a faster answer.' : '.') . ' Leave your email so you do not miss the reply.';
         chat_add((int)$s['id'], 'bot', $msg);
         chat_notify_admin($s, $text, true);
     } else {
@@ -66,12 +62,10 @@ function chat_send(): void
         if ($m['entry']) {
             db_exec('UPDATE kb_entries SET hits = hits + 1 WHERE id = ?', [$m['entry']['id']]);
             $reply = $m['entry']['answer'];
-            if ($m['suggestions']) $reply .= "\n\n" . (lang() === 'bn' ? 'আরও জানতে পারেন: ' : 'You may also ask: ') . implode(' · ', $m['suggestions']);
+            if ($m['suggestions']) $reply .= "\n\n" . 'You may also ask: ' . implode(' · ', $m['suggestions']);
             chat_add((int)$s['id'], 'bot', $reply, (int)$m['entry']['id']);
         } else {
-            $reply = lang() === 'bn'
-                ? 'দুঃখিত, এর উত্তর আমার জানা নেই।' . ($m['suggestions'] ? ' হয়তো জানতে চাইছেন: ' . implode(' · ', $m['suggestions']) . '।' : '') . ' "মানুষের সাথে কথা" লিখলে আমাদের টিম উত্তর দেবে।'
-                : "Sorry, I don't know that one yet." . ($m['suggestions'] ? ' Did you mean: ' . implode(' · ', $m['suggestions']) . '?' : '') . ' Type "talk to a human" and our team will reply.';
+            $reply = "Sorry, I don't know that one yet." . ($m['suggestions'] ? ' Did you mean: ' . implode(' · ', $m['suggestions']) . '?' : '') . ' Type "talk to a human" and our team will reply.';
             db_exec('UPDATE chat_messages SET unanswered = 1 WHERE session_id = ? AND sender = ? ORDER BY id DESC LIMIT 1', [$s['id'], 'visitor']);
             chat_add((int)$s['id'], 'bot', $reply);
         }
@@ -121,7 +115,7 @@ function admin_chat_reply(string $id): void
     $action = (string)input('action');
     if ($action === 'close') {
         db_update('chat_sessions', ['status' => 'closed'], 'id = ?', [$s['id']]);
-        chat_add((int)$s['id'], 'bot', lang() === 'bn' ? 'চ্যাটটি বন্ধ করা হয়েছে। ধন্যবাদ!' : 'This chat has been closed. Thank you!');
+        chat_add((int)$s['id'], 'bot', 'This chat has been closed. Thank you!');
         redirect('/admin/chat');
     }
     $text = trim(mb_substr(strip_tags((string)input('message')), 0, 2000));
@@ -170,7 +164,7 @@ function admin_kb_save(): void
         'question' => mb_substr(trim(strip_tags((string)input('question'))), 0, 255),
         'answer' => mb_substr(trim(strip_tags((string)input('answer'))), 0, 3000),
         'keywords' => mb_substr(trim(strip_tags((string)input('keywords'))), 0, 500) ?: null,
-        'lang' => input('lang') === 'bn' ? 'bn' : 'en',
+        'lang' => 'en',
         'link' => preg_match('#^/[\w\-/\#?=&.]*$#', (string)input('link')) ? (string)input('link') : null,
     ];
     if ($data['question'] === '' || $data['answer'] === '') {

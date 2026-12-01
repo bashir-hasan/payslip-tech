@@ -131,7 +131,7 @@ function admin_post_save(string $id = 'new'): void
     $in = fn($k, $max) => mb_substr(trim((string)($_POST[$k] ?? '')), 0, $max);
     $data = [
         'title' => $in('title', 200),
-        'lang' => ($_POST['lang'] ?? 'en') === 'bn' ? 'bn' : 'en',
+        'lang' => 'en',
         'excerpt' => $in('excerpt', 400) ?: null,
         'body' => mb_substr(str_replace("\r\n", "\n", (string)($_POST['body'] ?? '')), 0, 200000),
         'faq' => mb_substr(str_replace("\r\n", "\n", trim((string)($_POST['faq'] ?? ''))), 0, 20000) ?: null,

@@ -7,7 +7,7 @@ declare(strict_types=1);
  */
 define('ROOT', __DIR__);
 define('APP', __DIR__ . '/core');
-define('APP_VERSION', '2.2.0');
+define('APP_VERSION', '2.3.0');
 
 $installed = is_file(ROOT . '/config.php');
 $errors = [];
@@ -38,7 +38,7 @@ if (!$installed && $_SERVER['REQUEST_METHOD'] === 'POST') {
         'db_pass' => (string)($_POST['db_pass'] ?? ''),
         'app_url' => rtrim($in('app_url'), '/'),
         'app_key' => bin2hex(random_bytes(32)),
-        'timezone' => 'Asia/Dhaka',
+        'timezone' => 'UTC',
         'debug' => false,
     ];
     $adminName = $in('admin_name');
@@ -69,7 +69,7 @@ if (!$installed && $_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             @chmod(ROOT . '/config.php', 0640);
             $GLOBALS['CONFIG'] = $cfg;
-            date_default_timezone_set('Asia/Dhaka');
+            date_default_timezone_set('UTC');
             require APP . '/helpers.php';
             require APP . '/db.php';
             require APP . '/i18n.php';

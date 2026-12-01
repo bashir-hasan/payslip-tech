@@ -10,17 +10,17 @@ const WEBHOOK_EVENTS = ['payroll.finalized', 'payslip.issued', 'payslip.revoked'
 
 /* ---------------- API keys ---------------- */
 
-function api_key_create(int $companyId, string $name, ?int $userId): string
+function api_key_create(int $companyId, string $name, ?int $userId, string $scope = 'read'): string
 {
     $key = 'psk_' . bin2hex(random_bytes(20));
     db_insert('api_keys', [
         'company_id' => $companyId, 'name' => mb_substr(trim($name) ?: 'API key', 0, 80), 'prefix' => substr($key, 0, 12),
-        'key_hash' => hash('sha256', $key), 'created_by' => $userId, 'created_at' => now(),
+        'key_hash' => hash('sha256', $key), 'scope' => isset(KEY_SCOPES[$scope]) ? $scope : 'read', 'created_by' => $userId, 'created_at' => now(),
     ]);
     return $key;
 }
 
-function api_company_auth(): array
+function api_company_auth(string $need = 'read'): array
 {
     $h = (string)($_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '');
     $key = preg_match('/^Bearer\s+(psk_[a-f0-9]{40})$/i', $h, $m) ? $m[1] : (string)($_SERVER['HTTP_X_API_KEY'] ?? '');
@@ -31,6 +31,9 @@ function api_company_auth(): array
     $k = db_one('SELECT * FROM api_keys WHERE key_hash = ? AND revoked_at IS NULL', [hash('sha256', $key)]);
     $c = $k ? db_one("SELECT * FROM companies WHERE id = ? AND status = 'active'", [$k['company_id']]) : null;
     if (!$k || !$c) problem_out(401, 'Unauthorized', 'This API key is not valid or was revoked.');
+    $have = isset(KEY_SCOPES[$k['scope'] ?? 'read']) ? $k['scope'] : 'read';
+    $GLOBALS['_api_scope'] = $have;
+    if (KEY_SCOPES[$have] < KEY_SCOPES[$need]) problem_out(403, 'Forbidden', 'This API key has "' . $have . '" access, and this call needs "' . $need . '". Create a key with more access under Developers.');
     if (!rate_limit('apikey:' . $k['id'], 600, 3600)) {
         header('Retry-After: 3600');
         problem_out(429, 'Too many requests', 'The limit is 600 requests per hour per API key.');
@@ -151,7 +154,8 @@ function webhook_sign(string $secret, int $ts, string $body): string
 function webhook_flush(int $limit = 20): array
 {
     if (function_exists('fastcgi_finish_request')) @fastcgi_finish_request();
-    $rows = db_all("SELECT d.*, w.url, w.secret_enc FROM webhook_deliveries d JOIN webhooks w ON w.id = d.webhook_id WHERE d.status = 'pending' AND d.next_attempt_at <= ? AND w.active = 1 ORDER BY d.id LIMIT " . (int)$limit, [now()]);
+    $rows = db_all("SELECT d.*, w.url, w.secret_enc FROM webhook_deliveries d JOIN webhooks w ON w.id = d.webhook_id WHERE d.webhook_id > 0 AND d.status = 'pending' AND d.next_attempt_at <= ? AND w.active = 1 ORDER BY d.id LIMIT " . (int)$limit, [now()]);
+    $rows = array_merge($rows, db_all("SELECT d.*, w.url, w.secret_enc FROM webhook_deliveries d JOIN watches w ON w.id = -d.webhook_id WHERE d.webhook_id < 0 AND d.status = 'pending' AND d.next_attempt_at <= ? ORDER BY d.id LIMIT " . (int)$limit, [now()]));
     $ok = $bad = 0;
     foreach ($rows as $d) webhook_deliver($d) ? $ok++ : $bad++;
     return [$ok, $bad];
@@ -222,7 +226,7 @@ function emp_key_create(): void
     $c = my_company();
     if (is_demo_company($c)) { flash('info', t('Not available in the demo account.')); redirect('/app/developers'); }
     if ((int)db_val('SELECT COUNT(*) FROM api_keys WHERE company_id = ? AND revoked_at IS NULL', [$c['id']]) >= 5) { flash('error', t('You can have up to 5 active API keys.')); redirect('/app/developers'); }
-    $key = api_key_create((int)$c['id'], (string)input('name'), current_user()['id'] ?? null);
+    $key = api_key_create((int)$c['id'], (string)input('name'), current_user()['id'] ?? null, (string)input('scope', 'read'));
     log_activity((int)$c['id'], 'Created an API key');
     $_SESSION['_new_secret'] = ['type' => 'key', 'value' => $key];
     redirect('/app/developers');

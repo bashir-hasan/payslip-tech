@@ -8,13 +8,8 @@ declare(strict_types=1);
 function slugify(string $s): string
 {
     $s = trim($s);
-    if (preg_match('/\p{Bengali}/u', $s)) {
-        // Keep Bangla slugs readable: letters, marks, digits and hyphens only
-        $s = preg_replace('/[^\p{L}\p{M}\p{N}]+/u', '-', mb_strtolower($s));
-    } else {
         if (function_exists('iconv')) $s = (string)@iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $s);
         $s = preg_replace('/[^a-z0-9]+/', '-', strtolower($s));
-    }
     $s = trim((string)$s, '-');
     return mb_substr($s !== '' ? $s : 'post', 0, 150);
 }
@@ -52,9 +47,9 @@ function parse_faq(?string $text): array
     $q = null;
     foreach (preg_split('/\R/u', (string)$text) as $line) {
         $line = trim($line);
-        if (preg_match('/^(?:Q|প্রশ্ন)\s*[:：]\s*(.+)$/iu', $line, $m)) {
+        if (preg_match('/^Q\s*[:：]\s*(.+)$/iu', $line, $m)) {
             $q = $m[1];
-        } elseif ($q !== null && preg_match('/^(?:A|উত্তর)\s*[:：]\s*(.+)$/iu', $line, $m)) {
+        } elseif ($q !== null && preg_match('/^A\s*[:：]\s*(.+)$/iu', $line, $m)) {
             $out[] = [$q, $m[1]];
             $q = null;
         } elseif ($out && $q === null && $line !== '') {
@@ -218,7 +213,7 @@ function jsonld_blogposting(array $p, array $faqs): array
         'description' => $p['meta_description'] ?: $p['excerpt'],
         'url' => post_abs_url($p),
         'mainEntityOfPage' => post_abs_url($p),
-        'inLanguage' => $p['lang'] === 'bn' ? 'bn-BD' : 'en',
+        'inLanguage' => 'en',
         'datePublished' => date('c', strtotime((string)($p['published_at'] ?: $p['created_at']))),
         'dateModified' => date('c', strtotime((string)$p['updated_at'])),
         'wordCount' => word_count($p['body']),
@@ -410,61 +405,6 @@ A payslip is only useful as proof of income if the person receiving it can trust
 - A unique code or QR code so it can be verified
 MD,
             'faq' => "Q: What should a payslip include?\nA: Employer and employee details, the pay period and payment date, each earning and deduction on its own line, and the gross pay, total deductions and net pay. A verification code or QR code makes it trustworthy as proof of income.\nQ: Do I have to give employees a payslip?\nA: In many countries employers are required to provide a payslip or pay statement. Rules differ by country, so check your local labour regulations.\nQ: Can I make payslips for free?\nA: Yes. PaySlip.tech is free for teams of up to five employees, including QR verification.",
-        ],
-        [
-            'slug' => 'বেতন-স্লিপ-যাচাই',
-            'lang' => 'bn',
-            'category' => 'যাচাই',
-            'keyword' => 'বেতন স্লিপ যাচাই',
-            'title' => 'বেতন স্লিপ (পে-স্লিপ) আসল কিনা কীভাবে যাচাই করবেন',
-            'meta_title' => 'বেতন স্লিপ আসল কিনা যাচাই করার সহজ উপায়',
-            'meta_description' => 'বেতন স্লিপ যাচাই করার সহজ উপায়: নকল পে-স্লিপের লক্ষণ, নিজে করার মতো পাঁচটি পরীক্ষা, আর QR কোড দিয়ে কয়েক সেকেন্ডে যাচাই।',
-            'excerpt' => 'লোন, বাসা ভাড়া বা ভিসার জন্য বেতন স্লিপ লাগে। কিন্তু স্লিপটি আসল কিনা বুঝবেন কীভাবে? এখানে সহজ ভাষায় পুরো পদ্ধতি।',
-            'body' => <<<'MD'
-ব্যাংক লোন, বাসা ভাড়া, ভিসা বা নতুন চাকরি, সব জায়গাতেই আয়ের প্রমাণ হিসেবে বেতন স্লিপ চাওয়া হয়। কিন্তু একটি PDF বা এক্সেল ফাইলে সংখ্যা বদলাতে কয়েক মিনিটই যথেষ্ট। তাই বেতন স্লিপ যাচাই করা এখন খুব জরুরি।
-
-এই লেখায় থাকছে নকল পে-স্লিপ চেনার লক্ষণ, নিজে করার মতো পাঁচটি পরীক্ষা, আর QR কোড দিয়ে কয়েক সেকেন্ডে যাচাইয়ের উপায়।
-
-## নকল বেতন স্লিপের সাধারণ লক্ষণ
-
-- **সব সংখ্যা গোল**: আসল বেতনে কর, পিএফ বা ছুটির কর্তনের পর সাধারণত ভাঙতি সংখ্যা আসে।
-- **হিসাব মেলে না**: মোট আয় থেকে মোট কর্তন বাদ দিলে নিট বেতন হুবহু মিলতে হবে।
-- **তথ্য অসম্পূর্ণ**: কর্মী আইডি, বেতনের মাস বা প্রতিষ্ঠানের ঠিকানা নেই।
-- **ফন্ট বা লেখার লাইন অসমান**, যা প্রায়ই কোনো সংখ্যা এডিট করার চিহ্ন।
-- **ব্যাংক স্টেটমেন্টের সাথে মেলে না**: এটাই সবচেয়ে বড় সতর্ক সংকেত।
-
-## নিজে করার মতো পাঁচটি পরীক্ষা
-
-1. আয় ও কর্তন যোগ করে নিট বেতন আবার হিসাব করুন।
-2. তিন মাসের ব্যাংক স্টেটমেন্ট চেয়ে বেতন জমার অঙ্কের সাথে মিলিয়ে দেখুন।
-3. কয়েক মাসের স্লিপ পাশাপাশি রাখুন। শুধু মাসের নাম বদলানো কপি সন্দেহজনক।
-4. প্রতিষ্ঠানের ফোন নম্বর নিজে খুঁজে HR-এর সাথে কথা বলুন, স্লিপে দেওয়া নম্বরে নয়।
-5. PDF-এর প্রপার্টিজ দেখুন। সম্প্রতি কোনো এডিটিং সফটওয়্যারে বদলানো হয়েছে কিনা বোঝা যায়।
-
-## সবচেয়ে সহজ উপায়: QR কোডওয়ালা বেতন স্লিপ
-
-যাচাইযোগ্য বেতন স্লিপে একটি ইউনিক কোড ও QR কোড থাকে। ফোনের ক্যামেরা দিয়ে স্ক্যান করলেই নিয়োগকর্তা যে স্লিপটি ইস্যু করেছেন সেটি হুবহু দেখা যায়। কেউ কোনো সংখ্যা বদলালে তা আর মিলবে না।
-
-[PaySlip.tech](/)-এ প্রতিটি স্লিপ ক্রিপ্টোগ্রাফিক সিগনেচার দিয়ে সুরক্ষিত। QR স্ক্যান করলে বা [যাচাই পেজে](/verify) কোডটি লিখলে চারটি ফলাফলের একটি দেখাবে:
-
-| ফলাফল | অর্থ |
-|---|---|
-| আসল | নিয়োগকর্তা ইস্যু করেছেন, কোনো পরিবর্তন হয়নি। |
-| বাতিল | নিয়োগকর্তা স্লিপটি বাতিল করেছেন। |
-| পরিবর্তিত | তথ্য বদলানো হয়েছে। গ্রহণ করবেন না। |
-| পাওয়া যায়নি | এই কোডে কোনো স্লিপ নেই। |
-
-যাচাই সম্পূর্ণ ফ্রি, কয়েক সেকেন্ড লাগে, কোনো অ্যাকাউন্ট লাগে না।
-
-[[cta]]
-
-## মূল কথা
-
-- বেশিরভাগ নকল স্লিপ আসলে আসল স্লিপেরই একটি সংখ্যা বদলানো কপি।
-- সবসময় হিসাব মিলিয়ে দেখুন এবং ব্যাংক স্টেটমেন্টের সাথে তুলনা করুন।
-- QR কোডওয়ালা স্লিপ থাকলে এক স্ক্যানেই যাচাই হয়ে যায়।
-MD,
-            'faq' => "প্রশ্ন: বেতন স্লিপ আসল কিনা কীভাবে বুঝব?\nউত্তর: হিসাব আবার মিলিয়ে দেখুন, ব্যাংক স্টেটমেন্টের বেতন জমার সাথে তুলনা করুন এবং নিজে নম্বর খুঁজে প্রতিষ্ঠানের HR-এর সাথে কথা বলুন। স্লিপে QR কোড থাকলে স্ক্যান করলেই আসল কপি দেখা যাবে।\nপ্রশ্ন: বেতন স্লিপ যাচাই করতে কি টাকা লাগে?\nউত্তর: না। payslip.tech/verify-এ যে কেউ বিনা খরচে, কোনো অ্যাকাউন্ট ছাড়াই যাচাই করতে পারেন।\nপ্রশ্ন: ব্যাংক কি বেতন স্লিপ যাচাই করে?\nউত্তর: হ্যাঁ। ব্যাংক সাধারণত স্টেটমেন্টের সাথে মিলিয়ে দেখে এবং প্রয়োজনে নিয়োগকর্তাকে ফোন করে। PaySlip.tech-এর স্লিপ QR কোড বা ফ্রি API দিয়ে সাথে সাথে যাচাই করা যায়।",
         ],
     ];
 }

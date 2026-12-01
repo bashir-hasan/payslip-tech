@@ -21,7 +21,6 @@ $current = ($em['status'] ?? 'active') === 'active';
     <a class="back" href="<?= e(url($back)) ?>">← <?= e(t('Back')) ?></a>
     <div class="row" style="gap:8px">
       <?php partial('themetoggle'); ?>
-      <span class="lang-switch"><a href="<?= e($self . '?lang=en') ?>" class="<?= $L === 'en' ? 'on' : '' ?>">EN</a><a href="<?= e($self . '?lang=bn') ?>" class="<?= $L === 'bn' ? 'on' : '' ?>">বাং</a></span>
       <button class="btn btn-light btn-sm" data-copy="<?= e($vurl) ?>" data-copied="✓ <?= e(t('Copied')) ?>"><?= icon('link', 15) ?> <?= e(t('Copy verify link')) ?></button>
       <button class="btn btn-primary btn-sm" data-print><?= icon('download', 15) ?> <?= e(t('Download PDF')) ?></button>
     </div>

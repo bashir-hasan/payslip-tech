@@ -1,4 +1,4 @@
-<?php $e = $edit ?: ['id' => '', 'question' => $prefill, 'answer' => '', 'keywords' => '', 'lang' => preg_match('/\p{Bengali}/u', $prefill) ? 'bn' : 'en', 'link' => '']; ?>
+<?php $e = $edit ?: ['id' => '', 'question' => $prefill, 'answer' => '', 'keywords' => '', 'lang' => 'en', 'link' => '']; ?>
 <div class="page-head"><div><a class="small" href="<?= e(url('/admin/chat')) ?>">← <?= e(t('Live chat')) ?></a><h1 style="margin-top:6px"><?= e(t('Train the chatbot')) ?></h1><p><?= e(t('The bot answers from these questions and answers. Add keywords people might use. Questions it could not answer appear on the right: answer them once and the bot learns.')) ?></p></div></div>
 <div class="grid" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px;align-items:start" data-kb>
   <div class="stack">
@@ -10,8 +10,7 @@
         <div class="field"><label class="label"><?= e(t('Answer')) ?></label><textarea class="textarea" name="answer" rows="4" maxlength="3000" required><?= e($e['answer']) ?></textarea></div>
         <div class="field"><label class="label"><?= e(t('Keywords and other ways people ask')) ?></label><input class="input" name="keywords" value="<?= e((string)$e['keywords']) ?>" maxlength="500" placeholder="<?= e(t('e.g. refund money back cancel')) ?>"></div>
         <div class="form-grid">
-          <div class="field"><label class="label"><?= e(t('Language')) ?></label><select class="select" name="lang"><option value="en" <?= $e['lang'] === 'en' ? 'selected' : '' ?>>English</option><option value="bn" <?= $e['lang'] === 'bn' ? 'selected' : '' ?>>বাংলা</option></select></div>
-          <div class="field"><label class="label"><?= e(t('Link (optional)')) ?></label><input class="input mono" name="link" value="<?= e((string)$e['link']) ?>" placeholder="/verify"></div>
+                    <div class="field"><label class="label"><?= e(t('Link (optional)')) ?></label><input class="input mono" name="link" value="<?= e((string)$e['link']) ?>" placeholder="/verify"></div>
         </div>
       </div>
       <div class="card-foot row" style="justify-content:flex-end"><?php if ($e['id']): ?><a class="btn btn-ghost" href="<?= e(url('/admin/kb')) ?>"><?= e(t('Cancel')) ?></a><?php endif; ?><button class="btn btn-primary"><?= icon('check') ?> <?= e(t('Save answer')) ?></button></div>

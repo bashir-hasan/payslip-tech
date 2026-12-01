@@ -4,7 +4,7 @@
   <?php if ($emps): ?><button class="btn btn-primary" data-dialog="issuedoc"><?= icon('plus') ?> <?= e(t('Issue document')) ?></button><?php endif; ?>
 </div>
 
-<?php $cc = db_one('SELECT * FROM companies WHERE id = ?', [current_user()['company_id']]); $ty0 = (int)date('Y') - ((($cc['country'] ?? 'BD') === 'BD' && (int)date('n') < 7) || (($cc['country'] ?? '') === 'IN' && (int)date('n') < 4) ? 1 : 0); ?>
+<?php $cc = db_one('SELECT * FROM companies WHERE id = ?', [current_user()['company_id']]); $ty0 = (int)date('Y') - ((($cc['country'] ?? 'US') === 'BD' && (int)date('n') < 7) || (($cc['country'] ?? '') === 'IN' && (int)date('n') < 4) ? 1 : 0); ?>
 <form class="card" method="post" action="<?= e(url('/app/documents/tax')) ?>" style="margin-bottom:18px"><div class="card-body row" style="gap:10px;flex-wrap:wrap;align-items:center">
   <?= csrf_field() ?>
   <div style="flex:1;min-width:240px"><b><?= icon('file', 16) ?> <?= e(t('Tax deduction certificates')) ?><?= plan_pill($cc, 'tax_certificate') ?></b><div class="small muted"><?= e(t('One verified certificate per employee, listing the tax deducted from each payslip in the income year. Employees need it for their tax return.')) ?></div></div>

@@ -8,16 +8,16 @@ What we are building next, and what a grant would fund. Dates are targets, not p
 - [x] Bulk verify API, payslip file checker, API keys and webhooks, payroll auditor
 
 ## Next (3 months)
-- [ ] Pilot with 10 small companies in Bangladesh, plus lenders and landlords who verify
-- [ ] Direct payout files and wallets (bKash, Nagad, Wise)
-- [ ] Accounting sync (Xero, QuickBooks, Zoho Books), beyond the CSV export
+- [ ] Pilot with 10 small companies, plus lenders and landlords who verify
+- [x] Payout files: Wise batch CSV and mobile-money batches (live payouts still to do)
+- [x] QuickBooks and Xero journal import files (live API sync still to do)
 - [ ] Mobile-first employee app (PWA install, offline payslips)
-- [ ] Published test suite and CI for the verification core
+- [x] Published test suite and CI for the verification core
 
 ## Later
 - [ ] More countries' payslip terms and tax presets
-- [ ] Public signature spec so anyone can verify payslips offline
-- [ ] Open-source the verification library
+- [x] Public signature spec so anyone can verify payslips offline
+- [x] Open core: MIT verification and signing, source-available business modules
 
 ## Ideas
 Open an issue to propose something.

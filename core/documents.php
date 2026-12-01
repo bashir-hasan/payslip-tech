@@ -27,7 +27,7 @@ function base_doc_types(): array
 function doc_type_label(string $type, ?string $lang = null): string
 {
     $en = ['employment_letter' => 'Employment Letter', 'salary_certificate' => 'Salary Certificate', 'income_statement' => 'Income Statement', 'increment_letter' => 'Increment Letter', 'tax_certificate' => 'Tax Deduction Certificate', 'final_settlement' => 'Final Settlement Statement'][$type] ?? 'Document';
-    return $lang === 'bn' ? tp($en, 'bn') : $en;
+    return $en;
 }
 
 function new_document_code(): string

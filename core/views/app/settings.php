@@ -31,12 +31,11 @@
       </div></div>
       <div class="card"><div class="card-body">
         <div class="fieldset-title"><?= e(t('Country & currency')) ?></div>
-        <div class="field"><label class="label"><?= e(t('Country')) ?></label><select class="select" name="country"><?php foreach (countries() as $code => [$cn]): ?><option value="<?= e($code) ?>" <?= ($c['country'] ?? 'BD') === $code ? 'selected' : '' ?>><?= e($cn) ?></option><?php endforeach; ?></select><span class="hint"><?= e(t('Changing the country switches payslip terms to local ones (for example "Pay Stub" and FICA in the US).')) ?></span></div>
-        <div class="field"><label class="label"><?= e(t('Currency')) ?></label><select class="select" name="currency"><?php foreach (CURRENCIES as $code => [$sym, $nm]): ?><option value="<?= e($code) ?>" <?= ($c['currency'] ?? 'BDT') === $code ? 'selected' : '' ?>><?= e($code . ' — ' . $nm . ' (' . trim($sym) . ')') ?></option><?php endforeach; ?></select></div>
+        <div class="field"><label class="label"><?= e(t('Country')) ?></label><select class="select" name="country"><?php foreach (countries() as $code => [$cn]): ?><option value="<?= e($code) ?>" <?= ($c['country'] ?? 'US') === $code ? 'selected' : '' ?>><?= e($cn) ?></option><?php endforeach; ?></select><span class="hint"><?= e(t('Changing the country switches payslip terms to local ones (for example "Pay Stub" and FICA in the US).')) ?></span></div>
+        <div class="field"><label class="label"><?= e(t('Currency')) ?></label><select class="select" name="currency"><?php foreach (CURRENCIES as $code => [$sym, $nm]): ?><option value="<?= e($code) ?>" <?= ($c['currency'] ?? 'USD') === $code ? 'selected' : '' ?>><?= e($code . ' — ' . $nm . ' (' . trim($sym) . ')') ?></option><?php endforeach; ?></select></div>
       </div></div>
       <div class="card"><div class="card-body">
         <div class="fieldset-title"><?= e(t('Payslips & verification')) ?></div>
-        <div class="field"><label class="label"><?= e(t('Default payslip language')) ?></label><select class="select" name="payslip_lang"><option value="en" <?= $c['payslip_lang'] === 'en' ? 'selected' : '' ?>>English</option><option value="bn" <?= $c['payslip_lang'] === 'bn' ? 'selected' : '' ?>>বাংলা</option></select><span class="hint"><?= e(t('Anyone viewing a payslip can switch language.')) ?></span></div>
         <label class="check"><input type="checkbox" name="show_amounts" value="1" <?= (int)$c['show_amounts'] === 1 ? 'checked' : '' ?>> <span><b><?= e(t('Show amounts on verification')) ?></b><br><span class="small muted"><?= e(t('Lets banks and embassies confirm gross, deductions and net pay. Recommended.')) ?></span></span></label>
       </div></div>
     </div>

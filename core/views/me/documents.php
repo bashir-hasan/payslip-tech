@@ -10,7 +10,7 @@
       <button class="btn btn-primary btn-sm"><?= e(t('Create now')) ?></button>
     <?php else: ?><p class="small"><?= e(t('Available after your first payslip.')) ?></p><?php endif; ?>
   </div></form>
- <?php $cc = db_one('SELECT * FROM companies WHERE id = ?', [$e['company_id']]); if (plan_allows($cc, 'tax_certificate') && $years): $ty0 = (int)date('Y') - ((($cc['country'] ?? 'BD') === 'BD' && (int)date('n') < 7) ? 1 : 0); ?>
+ <?php $cc = db_one('SELECT * FROM companies WHERE id = ?', [$e['company_id']]); if (plan_allows($cc, 'tax_certificate') && $years): $ty0 = (int)date('Y') - ((($cc['country'] ?? 'US') === 'BD' && (int)date('n') < 7) ? 1 : 0); ?>
   <form class="card" method="post" action="<?= e(url('/me/documents/tax')) ?>"><div class="card-body"><?= csrf_field() ?>
     <b><?= icon('zap', 16) ?> <?= e(t('Tax deduction certificate')) ?></b><p class="small muted"><?= e(t('For your income tax return. Ready instantly from your issued payslips.')) ?></p>
     <div class="field"><select class="input" name="year"><?php for ($y = $ty0; $y >= $ty0 - 3; $y--): ?><option value="<?= $y ?>"><?= e(tax_year($cc, $y)[2]) ?></option><?php endfor; ?></select></div>

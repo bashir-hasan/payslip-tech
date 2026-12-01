@@ -30,7 +30,7 @@ function role_allows(string $role, string $method, string $path): bool
     if ($role === 'owner') return true;
     $path = '/' . trim($path, '/');
     // Owner-only areas
-    foreach (['#^/app/(billing|settings|team|automation|developers)(/|$)#'] as $re) if (preg_match($re, $path)) return false;
+    foreach (['#^/app/(billing|settings|team|automation|developers|ask)(/|$)#'] as $re) if (preg_match($re, $path)) return false;
     if ($method === 'GET') return true; // everyone in the team can look
     $rules = [
         'hr' => [

@@ -25,7 +25,7 @@
           <p class="muted"><?= e(t('HTML and scripts are not allowed in articles, for security.')) ?></p>
         </details>
       </div>
-      <div class="field"><label class="label"><?= e(t('FAQ (appears at the end and as Google FAQ rich results)')) ?></label><textarea class="textarea" name="faq" rows="6" placeholder="Q: How do I verify a payslip?&#10;A: Scan the QR code or enter the code at payslip.tech/verify."><?= e((string)$p['faq']) ?></textarea><span class="hint"><?= e(t('One question per "Q:" line, answer on the next "A:" line. Bangla: প্রশ্ন: / উত্তর:')) ?></span></div>
+      <div class="field"><label class="label"><?= e(t('FAQ (appears at the end and as Google FAQ rich results)')) ?></label><textarea class="textarea" name="faq" rows="6" placeholder="Q: How do I verify a payslip?&#10;A: Scan the QR code or enter the code at payslip.tech/verify."><?= e((string)$p['faq']) ?></textarea><span class="hint"><?= e(t('One question per "Q:" line, answer on the next "A:" line.')) ?></span></div>
     </div>
   </div>
   <div class="stack post-side">
@@ -34,8 +34,7 @@
       <div class="field"><label class="label"><?= e(t('Status')) ?></label><select class="select" name="status"><option value="draft" <?= $p['status'] !== 'published' ? 'selected' : '' ?>><?= e(t('Draft')) ?></option><option value="published" <?= $p['status'] === 'published' ? 'selected' : '' ?>><?= e(t('Published')) ?></option></select></div>
       <div class="field"><label class="label"><?= e(t('Publish date (future date = scheduled)')) ?></label><input class="input" type="datetime-local" name="published_at" value="<?= e($pubVal) ?>"></div>
       <div class="form-grid">
-        <div class="field"><label class="label"><?= e(t('Language')) ?></label><select class="select" name="lang"><option value="en" <?= $p['lang'] === 'en' ? 'selected' : '' ?>>English</option><option value="bn" <?= $p['lang'] === 'bn' ? 'selected' : '' ?>>বাংলা</option></select></div>
-        <div class="field"><label class="label"><?= e(t('Category')) ?></label><input class="input" name="category" value="<?= e((string)$p['category']) ?>" list="cats" maxlength="80"><datalist id="cats"><?php foreach ($cats as $c): ?><option value="<?= e($c) ?>"><?php endforeach; ?></datalist></div>
+                <div class="field"><label class="label"><?= e(t('Category')) ?></label><input class="input" name="category" value="<?= e((string)$p['category']) ?>" list="cats" maxlength="80"><datalist id="cats"><?php foreach ($cats as $c): ?><option value="<?= e($c) ?>"><?php endforeach; ?></datalist></div>
       </div>
       <button class="btn btn-primary btn-block"><?= icon('check') ?> <?= e(t('Save')) ?></button>
     </div>

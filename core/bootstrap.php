@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 define('ROOT', dirname(__DIR__));
 define('APP', __DIR__);
-define('APP_VERSION', '2.2.0');
+define('APP_VERSION', '2.3.0');
 
 if (!is_file(ROOT . '/config.php')) {
     header('Location: ' . rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/')), '/') . '/install.php');
@@ -12,7 +12,7 @@ if (!is_file(ROOT . '/config.php')) {
 
 $CONFIG = require ROOT . '/config.php';
 
-date_default_timezone_set($CONFIG['timezone'] ?? 'Asia/Dhaka');
+date_default_timezone_set($CONFIG['timezone'] ?? 'UTC');
 error_reporting(E_ALL);
 ini_set('display_errors', !empty($CONFIG['debug']) ? '1' : '0');
 ini_set('log_errors', '1');
@@ -41,6 +41,9 @@ require APP . '/analytics.php';
 require APP . '/verifytools.php';
 require APP . '/integrations.php';
 require APP . '/audit.php';
+require APP . '/api2.php';
+require APP . '/msg.php';
+require APP . '/ai2.php';
 
 // Security: headers, hardened session, strict CSP by default (public layout may relax it)
 base_security_headers();

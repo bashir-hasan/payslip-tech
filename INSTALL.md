@@ -1,7 +1,7 @@
-# PaySlip.tech: installation and operations guide (v1.8.0)
+# PaySlip.tech v1.4.0 — Verified payslips & pay stubs, worldwide
 
 Payroll + tamper-proof, QR-verifiable payslips. 20 currencies, local payslip terms (US, Canada, UK, EU,
-South Asia, Gulf, AU/NZ), English & Bangla, light/dark mode, Polar.sh subscriptions.
+South Asia, Gulf, AU/NZ), light/dark mode, Polar.sh subscriptions.
 Plain PHP 8.1+ and MySQL/MariaDB. No Composer, no build step.
 
 ---------------------------------------------------------------------------------------------------
@@ -61,7 +61,7 @@ Polar is the Merchant of Record: it collects VAT/sales tax for US, Canada, UK an
 ---------------------------------------------------------------------------------------------------
 ## E. What's included
 
-**Public:** landing page (EN/বাংলা), verify page, JSON API (`/api/v1/verify/{CODE}`), API docs, privacy, terms, one-click demo.
+**Public:** landing page, verify page, JSON API (`/api/v1/verify/{CODE}`), API docs, privacy, terms, one-click demo.
 **Employer:** employees (+ CSV import, custom fields), monthly payroll with adjustments, verified payslips (QR + HMAC
 fingerprint), revoke, email payslips, payment sheet CSV, verification log, company settings (country, currency,
 line names, logo), plan & billing.
@@ -122,14 +122,14 @@ The same page shows *Last run* so you can confirm it works. `cron.php` refuses t
 if your host only allows URL crons, use the secret `/cron/…` link shown there.
 
 ### 3. Automation features (no external AI API; everything runs on your server)
-- **Smart assistant** (Employer → Smart assistant): plain English or Bangla commands, e.g.
-  `Rahim bonus 5000, Sadia 2 unpaid days, Tanvir overtime 3,500 and advance 2k`, `রহিম বোনাস ৭০০০`,
+- **Smart assistant** (Employer → Smart assistant): plain English commands, e.g.
+  `Maria bonus 500, Sam 2 unpaid days, Lee overtime 350 and advance 2k`,
   `give everyone 1000 bonus`, `run payroll for this month`, `finalise and email payslips`,
   `add employee Karim Ali as Driver salary 20000`, `what is the total payroll?`, `who has no email?`.
   It always shows a preview; nothing changes until **Apply**.
 - **Auto payroll**: choose pay day; a draft is made N days before with an email reminder; on pay day
   payslips are finalised, issued and emailed automatically.
-- **Smart import**: upload any .xlsx or .csv (English or Bangla headers; title rows are skipped).
+- **Smart import**: upload any .xlsx or .csv (title rows are skipped).
   Columns are matched automatically and can be changed. A single *Salary/Gross* column is split into
   the salary structure; bonus/overtime/advance/unpaid-day columns go into the current draft payroll.
 - **Explain my payslip**: a plain-language explanation, comparison with last month, and answers to
@@ -139,7 +139,7 @@ if your host only allows URL crons, use the secret `/cron/…` link shown there.
 
 ### 4. Live chat + WhatsApp
 - A chat button appears on every public page. The **bot answers first** from the knowledge base
-  (English and Bangla, 40+ ready answers). When a visitor writes "talk to a human", the chat moves to
+  (40+ ready answers). When a visitor writes "talk to a human", the chat moves to
   **Admin → Live chat → Waiting for you** and you get an email. Reply there; the visitor sees it in the
   chat window (and by email if they left one).
 - Admin → Live chat → *Chat settings*: add your **WhatsApp number** (e.g. 8801XXXXXXXXX) for a
@@ -155,7 +155,7 @@ Admin → **Blog** → *New article*. Write in simple formatting (## headings, -
 - Each article gets its own page at `/blog/your-slug`, Article + FAQ + breadcrumb schema, an
   Open Graph image (the cover), a sitemap entry, RSS (`/blog/feed.xml`) and an llms.txt entry.
 - The editor shows an **SEO checklist and score** after each save.
-- Write each article in one language (English or Bangla). A future publish date schedules it.
+- A future publish date schedules it.
 - Three starter articles are added as **drafts**: review them, add a cover image and publish.
 - Cover images: JPG/PNG/WebP up to 4 MB, best at 1200×630.
 - Submit `https://payslip.tech/sitemap.xml` once in Google Search Console and Bing Webmaster Tools.
@@ -181,7 +181,7 @@ Upload over the old files (keep `config.php` and `uploads/`). The database updat
 - **One-click festival bonus** on a draft payroll: a % of basic or a fixed amount, with an optional minimum length of service. Running it again replaces the earlier festival bonus.
 - **Paste from Excel**: paste rows with a header (Employee ID or Name, Overtime, Bonus, Advance, Other, Unpaid days, Note) into a draft payroll.
 - **Checks before issuing**: big pay changes against last month, missing bank or wallet numbers, joiners after month end, many unpaid days, leavers, pending leave.
-- **Payment files** (.xlsx) for bank transfers, bKash / Nagad / Rocket and a cash sheet with a signature column.
+- **Payment files** (.xlsx) for bank transfers, mobile-money batches, a Wise batch CSV and a cash sheet with a signature column.
 - **Send payslips on WhatsApp**: one tap per employee opens WhatsApp with the payslip link (no API, no cost).
 - **Reports**: monthly cost chart, salary register, department totals and yearly totals, each downloadable as Excel.
 - **Reminders** by email: three days before month end if payroll is not issued, and before the Bangladesh Labour Act deadline (wages by the 7th working day). Sent by `cron.php`.
@@ -235,4 +235,4 @@ Upload over the old files **including the new `.htaccess`** (it now lets `/.well
 
 ## Third-party code
 - qrcode-generator by Kazuhiko Arase — MIT licence (`assets/js/qrcode.js`).
-- Fonts: Inter, Plus Jakarta Sans, Hind Siliguri, self-hosted in `assets/fonts/` (SIL Open Font License, see `assets/fonts/OFL.txt`).
+- Fonts: Inter and Plus Jakarta Sans, self-hosted in `assets/fonts/` (SIL Open Font License, see `assets/fonts/OFL.txt`).

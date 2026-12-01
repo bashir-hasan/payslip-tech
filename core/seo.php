@@ -21,12 +21,11 @@ function site_origin(): string
     return $u !== '' ? $u : (is_https() ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'localhost') . base_path();
 }
 
-/** Canonical URL for the current path (no query string; BN version uses ?lang=bn). */
+/** Canonical URL for the current path (no query string). */
 function canonical_url(?string $path = null, ?string $lang = null): string
 {
     $path = $path ?? current_path();
-    $lang = $lang ?? lang();
-    return site_origin() . ($path === '/' ? '/' : $path) . ($lang === 'bn' ? '?lang=bn' : '');
+    return site_origin() . ($path === '/' ? '/' : $path);
 }
 
 function current_path(): string
@@ -67,7 +66,7 @@ function jsonld_organization(): array
         'areaServed' => array_map(fn($n) => ['@type' => 'Country', 'name' => $n], ['United States', 'Canada', 'United Kingdom', 'European Union', 'Bangladesh', 'India', 'Pakistan', 'Sri Lanka', 'Nepal', 'United Arab Emirates', 'Australia', 'Singapore']),
         'foundingLocation' => ['@type' => 'Place', 'name' => 'Dhaka, Bangladesh'],
     ];
-    if ($se = setting('support_email')) $org['contactPoint'] = ['@type' => 'ContactPoint', 'contactType' => 'customer support', 'email' => $se, 'availableLanguage' => ['English', 'Bengali']];
+    if ($se = setting('support_email')) $org['contactPoint'] = ['@type' => 'ContactPoint', 'contactType' => 'customer support', 'email' => $se, 'availableLanguage' => ['English']];
     if ($same = social_profiles()) $org['sameAs'] = $same;
     if ($founder = setting('seo_founder')) $org['founder'] = ['@type' => 'Person', 'name' => $founder];
     return $org;
@@ -80,7 +79,7 @@ function jsonld_website(): array
         '@id' => site_origin() . '/#website',
         'url' => site_origin() . '/',
         'name' => site_name(),
-        'inLanguage' => ['en', 'bn'],
+        'inLanguage' => 'en',
         'publisher' => ['@id' => site_origin() . '/#organization'],
     ];
 }
@@ -95,13 +94,13 @@ function jsonld_software(): array
         'applicationCategory' => 'BusinessApplication',
         'applicationSubCategory' => 'Payroll and document verification',
         'operatingSystem' => 'Web browser (desktop and mobile)',
-        'inLanguage' => ['en', 'bn'],
+        'inLanguage' => 'en',
         'description' => 'Payroll software that issues tamper-proof payslips and pay stubs with a QR code, in 20 currencies with local payslip terms. Anyone can verify a payslip online for free.',
         'featureList' => [
             'Monthly payroll with base pay, allowances, overtime, bonus, tax, retirement and other deductions',
             'Local payslip terms for the US (pay stub, FICA), Canada (CPP/EI), UK (PAYE, NI), EU and South Asia (provident fund, TDS)',
             '20 currencies including USD, CAD, EUR, GBP, BDT, INR and PKR',
-            'Payslips in English and Bangla with QR code and digital fingerprint',
+            'Payslips with QR code and digital fingerprint',
             'Free public verification page and JSON verification API',
             'Revoke payslips and see a verification log',
             'Bank, mobile wallet and cash payment sheet export',
@@ -151,7 +150,7 @@ function home_faqs(?string $L = null): array
         [t('How can a bank or landlord check if a payslip is real?', $L), t('Scan the QR code on a PaySlip.tech payslip or pay stub, or enter its code at payslip.tech/verify. The page shows the employer, employee, month and amounts stored when it was issued. If the paper document shows different figures, it has been altered.', $L)],
         [t('Can someone edit the PDF and still pass verification?', $L), t('No. The verification page shows the original figures stored when the payslip was issued. If the numbers on the paper differ from the numbers on the verification page, the document has been altered.', $L)],
         [t('What does a verifier see?', $L), t('The employer name, employee name and ID, designation, pay period, issue date and, if the employer allows it, gross pay, deductions and net pay. Bank account numbers are never shown.', $L)],
-        [t('Which countries and currencies are supported?', $L), t('PaySlip.tech works for teams in the United States, Canada, the UK and Europe, South Asia (Bangladesh, India, Pakistan, Sri Lanka, Nepal) and more. It supports 20 currencies and local payslip terms such as Pay Stub and FICA in the US, CPP and EI in Canada, PAYE and National Insurance in the UK, and Provident Fund and TDS in South Asia. Payslips print in English or Bangla.', $L)],
+        [t('Which countries and currencies are supported?', $L), t('PaySlip.tech works for teams in the United States, Canada, the UK and Europe, South Asia (Bangladesh, India, Pakistan, Sri Lanka, Nepal) and more. It supports 20 currencies and local payslip terms such as Pay Stub and FICA in the US, CPP and EI in Canada, PAYE and National Insurance in the UK, and Provident Fund and TDS in South Asia.', $L)],
         [t('How much does it cost?', $L), t('There is a free plan for small teams and low-cost monthly plans for larger teams. Payments are handled by Polar, which calculates sales tax or VAT for your country. Verifying a payslip is always free, with no account needed.', $L)],
         [t('Does it calculate income tax?', $L), t('You enter the monthly tax withholding for each employee, and it appears on every payslip with your local label (for example PAYE, TDS or federal and state tax). Automatic tax calculation is on our roadmap.', $L)],
         [t('Is my data safe?', $L), t('Passwords are hashed, two-factor sign-in is available, every form is protected against forgery, and each company can only see its own data. Bank account numbers are masked on payslips and never shown to verifiers.', $L)],
@@ -237,6 +236,5 @@ function custom_fields(): array
 
 function custom_field_label(array $f, ?string $lang = null): string
 {
-    $lang = $lang ?? lang();
-    return $lang === 'bn' && !empty($f['label_bn']) ? $f['label_bn'] : $f['label'];
+    return $f['label'];
 }

@@ -132,7 +132,7 @@ function me_employee(): array
     $u = require_role('employee');
     $e = db_one('SELECT e.*, c.name AS company_name, c.currency FROM employees e JOIN companies c ON c.id = e.company_id WHERE e.id = ?', [$u['employee_id']]);
     if (!$e) abort(403);
-    currency_context($e['currency'] ?? 'BDT');
+    currency_context($e['currency'] ?? 'USD');
     return $e;
 }
 

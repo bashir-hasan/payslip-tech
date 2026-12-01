@@ -258,19 +258,15 @@ function rate_limit(string $key, int $max, int $windowSeconds): bool
 
 /* ---------- Numbers & money ---------- */
 
-function bn_digits(string $s): string
-{
-    return strtr($s, ['0' => '০', '1' => '১', '2' => '২', '3' => '৩', '4' => '৪', '5' => '৫', '6' => '৬', '7' => '৭', '8' => '৮', '9' => '৯']);
-}
-
+/** Kept for input cleaning: only strips stray whitespace now. */
 function bn_to_en_digits(string $s): string
 {
-    return strtr($s, ['০' => '0', '১' => '1', '২' => '2', '৩' => '3', '৪' => '4', '৫' => '5', '৬' => '6', '৭' => '7', '৮' => '8', '৯' => '9']);
+    return $s;
 }
 
 /**
  * Formats an amount for the active currency: South Asian grouping (12,34,567.00) for BDT/INR/PKR/LKR/NPR,
- * international grouping (1,234,567.00) otherwise. Bangla digits when the language is Bangla.
+ * international grouping (1,234,567.00) otherwise.
  */
 function money_fmt($amount, bool $decimals = true, ?string $lang = null, ?string $cur = null): string
 {
@@ -290,8 +286,7 @@ function money_fmt($amount, bool $decimals = true, ?string $lang = null, ?string
         $int = preg_replace('/\B(?=(\d{3})+(?!\d))/', ',', $int);
     }
     $out = ($neg ? '-' : '') . $int . ($decimals ? '.' . $dec : '');
-    $lang = $lang ?? lang();
-    return $lang === 'bn' ? bn_digits($out) : $out;
+    return $out;
 }
 
 function money($amount, ?string $lang = null, ?string $cur = null): string
@@ -301,9 +296,7 @@ function money($amount, ?string $lang = null, ?string $cur = null): string
 
 function num($n, ?string $lang = null): string
 {
-    $lang = $lang ?? lang();
-    $s = (string)$n;
-    return $lang === 'bn' ? bn_digits($s) : $s;
+    return (string)$n;
 }
 
 /** Amount in words in English: lakh/crore for South Asian currencies, million/billion otherwise. */
@@ -365,12 +358,10 @@ function _num_words(int $n): string
 
 function period_label(string $period, ?string $lang = null): string
 {
-    $lang = $lang ?? lang();
     [$y, $m] = array_map('intval', explode('-', $period) + [0, 1]);
     $en = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-    $bn = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
     $m = max(1, min(12, $m));
-    return $lang === 'bn' ? $bn[$m - 1] . ' ' . bn_digits((string)$y) : $en[$m - 1] . ' ' . $y;
+    return $en[$m - 1] . ' ' . $y;
 }
 
 function date_fmt(?string $d, ?string $lang = null, bool $time = false): string
@@ -379,11 +370,6 @@ function date_fmt(?string $d, ?string $lang = null, bool $time = false): string
     $ts = strtotime($d);
     if (!$ts) return '—';
     $s = date($time ? 'd M Y, h:i A' : 'd M Y', $ts);
-    $lang = $lang ?? lang();
-    if ($lang === 'bn') {
-        $months = ['Jan' => 'জানু', 'Feb' => 'ফেব্রু', 'Mar' => 'মার্চ', 'Apr' => 'এপ্রিল', 'May' => 'মে', 'Jun' => 'জুন', 'Jul' => 'জুলাই', 'Aug' => 'আগস্ট', 'Sep' => 'সেপ্টে', 'Oct' => 'অক্টো', 'Nov' => 'নভে', 'Dec' => 'ডিসে', 'AM' => 'পূর্বাহ্ণ', 'PM' => 'অপরাহ্ণ'];
-        $s = bn_digits(strtr($s, $months));
-    }
     return $s;
 }
 
@@ -463,15 +449,13 @@ function log_activity(?int $companyId, string $action): void
 
 function payment_methods(): array
 {
-    return ['bank' => t('Bank transfer / direct deposit'), 'bkash' => 'bKash', 'nagad' => 'Nagad', 'rocket' => 'Rocket', 'wallet' => t('Mobile wallet'), 'cash' => t('Cash'), 'cheque' => t('Cheque')];
+    return ['bank' => t('Bank transfer / direct deposit'), 'wallet' => t('Mobile money / wallet'), 'cash' => t('Cash'), 'cheque' => t('Cheque')];
 }
 
 function payment_method_label(?string $m, ?string $lang = null): string
 {
-    $map = ['bank' => ['Bank transfer', 'ব্যাংক ট্রান্সফার'], 'wallet' => ['Mobile wallet', 'মোবাইল ওয়ালেট'], 'bkash' => ['bKash', 'বিকাশ'], 'nagad' => ['Nagad', 'নগদ'], 'rocket' => ['Rocket', 'রকেট'], 'cash' => ['Cash', 'নগদ অর্থ'], 'cheque' => ['Cheque', 'চেক']];
-    $lang = $lang ?? lang();
-    $pair = $map[$m ?? ''] ?? [(string)$m, (string)$m];
-    return $lang === 'bn' ? $pair[1] : $pair[0];
+    $map = ['bank' => 'Bank transfer', 'wallet' => 'Mobile money / wallet', 'cash' => 'Cash', 'cheque' => 'Cheque'];
+    return $map[$m ?? ''] ?? (string)$m;
 }
 
 function icon(string $name, int $size = 18): string

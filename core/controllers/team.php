@@ -92,6 +92,7 @@ function emp_run_submit(string $id): void
     $label = period_label($run['period'], 'en');
     notify_roles($c, ['owner', 'accountant'], sprintf(t('%s payroll is ready for approval'), $label), sprintf(t("Hello,\n\n%s prepared the %s payroll for %s and submitted it for approval. Review it and finalise to issue the payslips."), $u['name'], $label, $c['name']), '/app/payroll/' . $run['id'], t('Review payroll'));
     log_activity((int)$c['id'], 'Submitted payroll for ' . $label . ' for approval');
+    msg_request_approval($c, $run);
     flash('success', t('Sent for approval. The accountant or owner will review and finalise it.'));
     redirect('/app/payroll/' . $run['id']);
 }

@@ -58,8 +58,9 @@ send_security_headers($appCode);
             $link('/app/leave', 'leave', 'calendar', t('Leave & attendance'), $lp ?: null)
             . $link('/app/loans', 'loans', 'bank', t('Loans & advances'))
             . $link('/app/documents', 'documents', 'award', t('Documents'), $dr ?: null)) ?>
-        <?= $group('automation', t('Automation'), ['assistant', 'automation', 'import', 'developers'],
+        <?= $group('automation', t('Automation'), ['assistant', 'ask', 'automation', 'import', 'developers'],
             $link('/app/assistant', 'assistant', 'zap', t('Smart assistant'))
+            . (company_role($cu) === 'owner' ? $link('/app/ask', 'ask', 'search', t('Ask your payroll')) : '')
             . (company_role($cu) === 'owner' ? $link('/app/automation', 'automation', 'clock', t('Auto payroll')) : '')
             . $link('/app/employees/import', 'import', 'upload', t('Smart import'))
             . (company_role($cu) === 'owner' ? $link('/app/developers', 'developers', 'code', t('Developers')) : '')) ?>
@@ -117,7 +118,7 @@ send_security_headers($appCode);
       <div class="row" style="gap:8px">
         <div class="appbar-actions" data-appbar-actions aria-hidden="true"></div>
         <?php partial('themetoggle'); ?>
-        <?php partial('langswitch'); ?>
+        
       </div>
     </header>
     <main class="content" id="main" tabindex="-1"><?= $content ?></main>

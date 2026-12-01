@@ -63,7 +63,7 @@ function emp_assistant_ask(): void
         flash('error', t('Please slow down a little.'));
         redirect('/app/assistant');
     }
-    currency_context($c['currency'] ?? 'BDT');
+    currency_context($c['currency'] ?? 'USD');
     $res = smart_parse($text, $c);
     $hist = $_SESSION['assistant'][$c['id']] ?? [];
     $reply = [];
@@ -211,7 +211,7 @@ function emp_import_run(): void
         if (!empty($r['payment_method'])) {
             $pm = strtolower(preg_replace('/[^a-z]/i', '', $r['payment_method']));
             $pm = ['banktransfer' => 'bank', 'directdeposit' => 'bank', 'check' => 'cheque'][$pm] ?? $pm;
-            if (array_key_exists($pm, payment_methods_for($c['country'] ?? 'BD'))) $fields['payment_method'] = $pm;
+            if (array_key_exists($pm, payment_methods_for($c['country'] ?? 'US'))) $fields['payment_method'] = $pm;
         }
         foreach (['basic', 'house_rent', 'medical', 'conveyance', 'other_allowance', 'tax', 'pf', 'other_deduction'] as $k) if (isset($r[$k]) && $r[$k] !== '') $fields[$k] = import_number($r[$k]);
         if (isset($r['gross']) && $r['gross'] !== '' && empty($fields['basic'])) {

@@ -26,8 +26,8 @@
   --shadow-sm: 0 1px 2px rgba(11, 31, 28, .05);
   --shadow: 0 1px 2px rgba(11, 31, 28, .04), 0 8px 24px -12px rgba(11, 31, 28, .12);
   --shadow-lg: 0 24px 60px -24px rgba(11, 31, 28, .35);
-  --font: "Inter", "Hind Siliguri", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-head: "Plus Jakarta Sans", "Hind Siliguri", "Inter", system-ui, sans-serif;
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-head: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
   --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --sidebar: 256px;
   --card: #ffffff;
@@ -43,7 +43,6 @@
   --ink-strong: #0b1f1c;
   color-scheme: light;
 }
-html[lang="bn"] { --font: "Hind Siliguri", "Inter", system-ui, sans-serif; --font-head: "Hind Siliguri", "Plus Jakarta Sans", sans-serif; }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
@@ -184,9 +183,6 @@ dialog::backdrop { background: rgba(11, 31, 28, .45); backdrop-filter: blur(2px)
 .nav-public { display: flex; align-items: center; gap: 4px; }
 .nav-public a.nl { color: var(--ink-2); font-weight: 500; font-size: 14.5px; padding: 8px 12px; border-radius: 8px; }
 .nav-public a.nl:hover { background: var(--line-2); color: var(--ink); }
-.lang-switch { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; background: var(--card); }
-.lang-switch a { padding: 4px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
-.lang-switch a.on { background: var(--inv); color: var(--inv-fg); }
 .menu-toggle { display: none; }
 
 .hero { padding: 64px 0 40px; position: relative; overflow: hidden; }
@@ -407,9 +403,6 @@ pre.code { background: var(--panel); border: 1px solid var(--panel-line); color:
 .doc-toolbar .inner { max-width: 860px; margin: 0 auto; padding: 10px 16px; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
 .doc-toolbar a.back { color: #cfe3df; display: inline-flex; gap: 6px; align-items: center; font-size: 14px; }
 .doc-toolbar .btn-light { height: 36px; }
-.doc-toolbar .lang-switch { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.15); }
-.doc-toolbar .lang-switch a { color: #cfe3df; }
-.doc-toolbar .lang-switch a.on { background: #fff; color: var(--ink); }
 .sheet { width: 210mm; max-width: calc(100vw - 24px); min-height: 297mm; margin: 24px auto; background: #fff; box-shadow: var(--shadow-lg); padding: 14mm 14mm 12mm; position: relative; color: #111; font-size: 13px; overflow: hidden; }
 .sheet .watermark { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; font: 900 110px/1 var(--font-head); color: rgba(185, 28, 28, .08); transform: rotate(-24deg); letter-spacing: .1em; }
 .sheet .stamp-revoked { position: absolute; right: 14mm; top: 46mm; border: 3px solid var(--bad); color: var(--bad); font: 900 22px/1 var(--font-head); padding: 8px 14px; border-radius: 8px; transform: rotate(-8deg); letter-spacing: .08em; background: rgba(255,255,255,.85); }
@@ -454,7 +447,6 @@ pre.code { background: var(--panel); border: 1px solid var(--panel-line); color:
 .doc-sign .doc-seal { position: absolute; right: -14px; top: -34px; width: 88px; height: 88px; object-fit: contain; opacity: .85; z-index: 1; }
 .doc-sign.has-img:not(:has(.doc-sig)) .line { margin-top: 46px; }
 .doc-legal { margin-top: 16px; font-size: 10.5px; color: #667; text-align: center; }
-.sheet[lang="bn"] { font-family: "Hind Siliguri", var(--font); }
 
 
 /* ========== Dark theme ========== */
@@ -813,9 +805,7 @@ p a:not(.btn):not(.codepill), li a:not(.btn):not(.codepill), .hint a, .alert a:n
 .nav-label { color: #5f6f6b !important; }
 html[data-theme="dark"] .nav-label { color: #8ea29d !important; }
 label a:not(.btn), .check a { text-decoration: underline; text-underline-offset: 2px; }
-.doc-toolbar .lang-switch a.on { color: #0b1f1c; }
 /* WCAG 2.2 target size (2.5.8): small links and toggles get at least 24×24 px */
-.lang-switch a { display: inline-flex; align-items: center; justify-content: center; min-height: 26px; min-width: 32px; }
 .post-toc a { display: inline-block; padding: 3px 0; min-height: 24px; }
 .faq summary, details > summary { min-height: 24px; }
 .footer nav a, .footer .linkbtn { display: inline-flex; align-items: center; min-height: 24px; }

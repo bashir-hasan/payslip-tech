@@ -2,6 +2,15 @@
 
 The same list is public at [payslip.tech/whats-new](https://payslip.tech/whats-new). Newest first.
 
+## 2.3.0
+- Write API with scoped keys (read, write, payroll): create employees, create and finalise payroll runs. REST hooks for Zapier and Make.
+- Signed offline verification (Ed25519 bundles, public keys, browser and CLI verifiers) with a public spec.
+- Lender watch alerts and an embeddable verified badge.
+- Messaging with your own accounts: Twilio WhatsApp/SMS payslip links, Telegram approval, Slack notifications.
+- Ask your payroll and HR letter writer on your own AI key. QuickBooks, Xero, Wise and mobile-money export files.
+- English only and worldwide defaults (US demo, USD, generic mobile money). Bangla and regional wallet names removed.
+- MIT open core plus source-available commercial modules. Test suite and CI.
+
 ## 2.2.0
 - Bulk verification API (`POST /api/v1/verify/bulk`) with per-request audit trail.
 - Payslip file checker: upload a payslip PDF or paste text and we find and verify its code.

@@ -5,7 +5,7 @@ declare(strict_types=1);
  * Lightweight automatic database migrations.
  * Runs once per version bump; safe to run repeatedly (every step checks before altering).
  */
-const DB_VERSION = 11;
+const DB_VERSION = 13;
 
 function column_exists(string $table, string $column): bool
 {
@@ -34,8 +34,8 @@ function run_migrations(): void
     }
     if ($current < 3) {
         $add = [
-            ['companies', 'country', "CHAR(2) NOT NULL DEFAULT 'BD'"],
-            ['companies', 'currency', "CHAR(3) NOT NULL DEFAULT 'BDT'"],
+            ['companies', 'country', "CHAR(2) NOT NULL DEFAULT 'US'"],
+            ['companies', 'currency', "CHAR(3) NOT NULL DEFAULT 'USD'"],
             ['companies', 'labels', 'LONGTEXT NULL'],
             ['companies', 'plan', "VARCHAR(20) NOT NULL DEFAULT 'free'"],
             ['companies', 'plan_status', 'VARCHAR(20) NULL'],
@@ -375,6 +375,33 @@ function run_migrations(): void
             KEY idx_wd_company (company_id, id)
         )$T");
         if (!column_exists('companies', 'audit_ai')) db()->exec('ALTER TABLE `companies` ADD COLUMN `audit_ai` TEXT NULL');
+    }
+    if ($current < 12) {
+        // v2.3: key scopes, lender watches, messaging and accounting settings
+        $T = ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
+        if (!column_exists('api_keys', 'scope')) db()->exec("ALTER TABLE `api_keys` ADD COLUMN `scope` VARCHAR(10) NOT NULL DEFAULT 'read'");
+        db()->exec("CREATE TABLE IF NOT EXISTS watches (
+            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            code VARCHAR(20) NOT NULL,
+            url VARCHAR(500) NOT NULL,
+            secret_enc VARCHAR(255) NOT NULL,
+            created_at DATETIME NOT NULL,
+            KEY idx_watch_code (code)
+        )$T");
+        db()->exec('ALTER TABLE `webhook_deliveries` MODIFY `webhook_id` INT NOT NULL');
+        if (!column_exists('companies', 'messaging')) db()->exec('ALTER TABLE `companies` ADD COLUMN `messaging` TEXT NULL');
+        if (!column_exists('companies', 'acct_map')) db()->exec('ALTER TABLE `companies` ADD COLUMN `acct_map` TEXT NULL');
+    }
+    if ($current < 13) {
+        // English only, generic mobile money: fold regional wallet names into one method, drop non-English content
+        db()->exec("UPDATE employees SET payment_method = 'wallet' WHERE payment_method IN ('bkash', 'nagad', 'rocket')");
+        db()->exec("UPDATE companies SET payslip_lang = 'en'");
+        db()->exec("UPDATE users SET lang = 'en'");
+        db()->exec("DELETE FROM kb_entries WHERE lang <> 'en'");
+        db()->exec("DELETE FROM posts WHERE lang <> 'en'");
+        db()->exec("UPDATE kb_entries SET answer = REPLACE(answer, ' bKash and Nagad are not supported yet. Most Bangladeshi bank debit cards with international payments switched on work.', '') WHERE answer LIKE '%bKash%'");
+        db()->exec("DELETE FROM settings WHERE k LIKE 'seo\\_%\\_bn'");
+        db()->exec("DELETE FROM settings WHERE k = 'seo_default_description_bn'");
     }
     db_exec("REPLACE INTO settings (k, v) VALUES ('db_version', ?)", [(string)DB_VERSION]);
 }

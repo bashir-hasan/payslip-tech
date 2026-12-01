@@ -10,7 +10,7 @@ $vurl = $code ? verify_url($code) : '';
 $m = fn($v) => money_fmt($v, true, $L);
 $labels = snapshot_labels($snap);
 $sym = currency_symbol();
-$docTitle = $L === 'bn' ? tp('Payslip', $L) : ($labels['title'] ?? 'Payslip');
+$docTitle = ($labels['title'] ?? 'Payslip');
 $back = $u ? ($u['role'] === 'employee' ? '/me' : ($u['role'] === 'admin' ? '/admin' : ($isDraft ? '/app/payroll/' . $p['run_id'] : '/app/payslips'))) : '/';
 $self = url('/payslip/' . ($code ?: 'draft-' . $p['id']));
 ?><!doctype html>
@@ -22,7 +22,6 @@ $self = url('/payslip/' . ($code ?: 'draft-' . $p['id']));
     <a class="back" href="<?= e(url($back)) ?>">← <?= e(t('Back')) ?></a>
     <div class="row" style="gap:8px">
       <?php partial('themetoggle'); ?>
-      <span class="lang-switch"><a href="<?= e($self . '?lang=en') ?>" class="<?= $L === 'en' ? 'on' : '' ?>">EN</a><a href="<?= e($self . '?lang=bn') ?>" class="<?= $L === 'bn' ? 'on' : '' ?>">বাং</a></span>
       <?php if ($code && $u && in_array($u['role'], ['employee', 'employer'], true)): ?><a class="btn btn-light btn-sm" href="<?= e(url('/explain/' . $code)) ?>"><?= icon('zap', 15) ?> <?= e(t('Explain')) ?></a><?php endif; ?>
       <?php if ($code): ?>
         <button class="btn btn-light btn-sm" data-copy="<?= e($vurl) ?>" data-copied="✓ <?= e(t('Copied')) ?>"><?= icon('link', 15) ?> <?= e(t('Copy verify link')) ?></button>
@@ -43,7 +42,7 @@ $self = url('/payslip/' . ($code ?: 'draft-' . $p['id']));
       <div>
         <h2><?= e($co['name']) ?></h2>
         <p><?= e($co['address'] ?? '') ?></p>
-        <p><?= e(implode(' · ', array_filter([$co['phone'] ?? '', $co['email'] ?? '', !empty($co['tin']) ? ($L === 'bn' ? tp('TIN', $L) : ($labels['tax_id'] ?? 'Tax ID')) . ': ' . $co['tin'] : '']))) ?></p>
+        <p><?= e(implode(' · ', array_filter([$co['phone'] ?? '', $co['email'] ?? '', !empty($co['tin']) ? ($labels['tax_id'] ?? 'Tax ID') . ': ' . $co['tin'] : '']))) ?></p>
       </div>
     </div>
     <div class="doc-title">
@@ -64,7 +63,7 @@ $self = url('/payslip/' . ($code ?: 'draft-' . $p['id']));
     <div><span><?= e(tp('Account', $L)) ?></span><b class="mono"><?= e(trim(($em['bank_name'] ?? '') . ' ' . ($em['account_masked'] ?? $em['account_no'] ?? '')) ?: '—') ?></b></div>
     <div><span><?= e(tp('Paid days', $L)) ?></span><b><?= e(num((string)(($lines['paid_days'] ?? 0) + 0), $L)) ?> / <?= e(num((string)($lines['working_days'] ?? 0), $L)) ?></b></div>
     <?php $cfs = $em['custom'] ?? []; foreach ($cfs as $cf): ?>
-      <div><span><?= e($L === 'bn' && !empty($cf['label_bn']) ? $cf['label_bn'] : $cf['label']) ?></span><b><?= e($cf['type'] === 'date' ? date_fmt($cf['value'], $L) : $cf['value']) ?></b></div>
+      <div><span><?= e($cf['label']) ?></span><b><?= e($cf['type'] === 'date' ? date_fmt($cf['value'], $L) : $cf['value']) ?></b></div>
     <?php endforeach; for ($pad = (3 - (9 + count($cfs)) % 3) % 3; $pad > 0; $pad--): ?><div></div><?php endfor; ?>
   </section>
 

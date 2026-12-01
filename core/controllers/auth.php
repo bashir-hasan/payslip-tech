@@ -119,7 +119,7 @@ function auth_register_form(): void
         flash('info', t('New sign-ups are paused right now.'));
         redirect('/login');
     }
-    render('auth/register', ['title' => t('Create your company account'), 'seo_page' => 'register', 'description' => t('Create a free PaySlip.tech account to run payroll and issue QR-verified payslips for your team in Bangladesh.')], 'auth');
+    render('auth/register', ['title' => t('Create your company account'), 'seo_page' => 'register', 'description' => t('Create a free PaySlip.tech account to run payroll and issue QR-verified payslips.')], 'auth');
 }
 
 function auth_register(): void
@@ -150,8 +150,8 @@ function auth_register(): void
     $pdo->beginTransaction();
     $country = strtoupper((string)input('country'));
     if (!isset(countries()[$country])) $country = default_country();
-    $cid = db_insert('companies', ['name' => mb_substr($data['company'], 0, 190), 'email' => $data['email'], 'signatory_name' => mb_substr($data['name'], 0, 190), 'payslip_lang' => $country === 'BD' ? lang() : 'en', 'country' => $country, 'currency' => countries()[$country][1], 'created_at' => now()]);
-    $uid = db_insert('users', ['role' => 'employer', 'company_id' => $cid, 'company_role' => 'owner', 'name' => mb_substr($data['name'], 0, 190), 'email' => $data['email'], 'password_hash' => password_hash($pass, PASSWORD_DEFAULT), 'lang' => lang(), 'created_at' => now()]);
+    $cid = db_insert('companies', ['name' => mb_substr($data['company'], 0, 190), 'email' => $data['email'], 'signatory_name' => mb_substr($data['name'], 0, 190), 'country' => $country, 'currency' => countries()[$country][1], 'created_at' => now()]);
+    $uid = db_insert('users', ['role' => 'employer', 'company_id' => $cid, 'company_role' => 'owner', 'name' => mb_substr($data['name'], 0, 190), 'email' => $data['email'], 'password_hash' => password_hash($pass, PASSWORD_DEFAULT), 'created_at' => now()]);
     $pdo->commit();
     clear_old();
     login_user(db_one('SELECT * FROM users WHERE id = ?', [$uid]));
@@ -269,12 +269,7 @@ function account_save(): void
 {
     $u = require_login();
     $name = trim((string)input('name'));
-    $lang = (string)input('lang');
     if (mb_strlen($name) >= 2) db_update('users', ['name' => mb_substr($name, 0, 190)], 'id = ?', [$u['id']]);
-    if (in_array($lang, ['en', 'bn'], true)) {
-        db_update('users', ['lang' => $lang], 'id = ?', [$u['id']]);
-        set_lang($lang);
-    }
     $new = (string)($_POST['new_password'] ?? '');
     if ($new !== '') {
         if (is_demo_user($u)) {

@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * Smart automation that runs on your own server (no external AI API):
- *  - Assistant: turns plain English / Bangla commands into payroll actions (preview → confirm).
+ *  - Assistant: turns plain English commands into payroll actions (preview → confirm).
  *  - Smart import: reads CSV or Excel (.xlsx) in any layout and maps columns automatically.
  *  - Payslip explainer: explains a payslip and what changed since last month.
  */
@@ -15,15 +15,6 @@ declare(strict_types=1);
 function smart_normalize(string $s): string
 {
     $s = bn_to_en_digits($s);
-    $map = [
-        'বোনাস' => ' bonus ', 'ওভারটাইম' => ' overtime ', 'অগ্রিম' => ' advance ', 'লোন' => ' advance ', 'ঋণ' => ' advance ',
-        'অনুপস্থিত' => ' unpaid ', 'অবৈতনিক' => ' unpaid ', 'ছুটি' => ' unpaid ', 'দিন' => ' days ', 'টাকা' => ' ', 'কর্তন' => ' deduct ', 'জরিমানা' => ' deduct ',
-        'বেতন প্রক্রিয়া' => ' payroll ', 'পেরোল' => ' payroll ', 'বেতন' => ' payroll ', 'চূড়ান্ত' => ' finalise ', 'ইস্যু' => ' finalise ', 'ইমেইল' => ' email ', 'পাঠাও' => ' send ', 'পাঠান' => ' send ',
-        'সবাই' => ' everyone ', 'সবাইকে' => ' everyone ', 'সবার' => ' everyone ', 'নতুন কর্মী' => ' add employee ', 'মোট' => ' total ', 'চালাও' => ' run ', 'চালান' => ' run ', 'তৈরি' => ' create ',
-        'এই মাস' => ' this month ', 'গত মাস' => ' last month ', 'আগামী মাস' => ' next month ',
-        'জানুয়ারি' => ' january ', 'ফেব্রুয়ারি' => ' february ', 'মার্চ' => ' march ', 'এপ্রিল' => ' april ', 'মে' => ' may ', 'জুন' => ' june ', 'জুলাই' => ' july ', 'আগস্ট' => ' august ', 'সেপ্টেম্বর' => ' september ', 'অক্টোবর' => ' october ', 'নভেম্বর' => ' november ', 'ডিসেম্বর' => ' december ',
-    ];
-    $s = strtr($s, $map);
     $s = preg_replace('/(\d),(\d{2,3})/', '$1$2', $s);   // 5,000 → 5000
     $s = preg_replace('/(\d)(\.\d+)?\s*k\b/i', '${1}000', $s); // 5k → 5000
     return trim(preg_replace('/\s+/u', ' ', $s));
@@ -46,16 +37,9 @@ function smart_period(string $clause): ?string
     return null;
 }
 
-/** Sound skeleton of a name so "রহিম" matches "Rahim" and "তানভীর" matches "Tanvir". */
+/** Sound skeleton of a name so spelling variants such as "Mohammed" and "Muhammad" match. */
 function name_skeleton(string $w): string
 {
-    if (preg_match('/\p{Bengali}/u', $w)) {
-        $bn = ['ক' => 'k', 'খ' => 'k', 'গ' => 'g', 'ঘ' => 'g', 'চ' => 's', 'ছ' => 's', 'জ' => 'j', 'ঝ' => 'j', 'ট' => 't', 'ঠ' => 't', 'ড' => 'd', 'ঢ' => 'd', 'ড়' => 'r', 'ঢ়' => 'r', 'ণ' => 'n', 'ত' => 't', 'থ' => 't', 'দ' => 'd', 'ধ' => 'd', 'ন' => 'n', 'প' => 'p', 'ফ' => 'f', 'ব' => 'b', 'ভ' => 'b', 'ম' => 'm', 'য' => 'j', 'য়' => '', 'র' => 'r', 'ল' => 'l', 'শ' => 's', 'ষ' => 's', 'স' => 's', 'হ' => '', 'ং' => 'n', 'ঁ' => '', 'ৎ' => 't', 'ঃ' => ''];
-        $w = str_replace(["\u{09AF}\u{09BC}", "\u{09DF}", "\u{09A1}\u{09BC}", "\u{09DC}", "\u{09A2}\u{09BC}", "\u{09DD}"], ['', '', 'র', 'র', 'র', 'র'], $w);
-        $out = '';
-        foreach (preg_split('//u', $w, -1, PREG_SPLIT_NO_EMPTY) as $ch) $out .= $bn[$ch] ?? '';
-        return preg_replace('/(.)\1+/', '$1', $out);
-    }
     $w = strtolower($w);
     $w = strtr($w, ['sh' => 's', 'ch' => 's', 'ph' => 'f', 'kh' => 'k', 'gh' => 'g', 'th' => 't', 'dh' => 'd', 'bh' => 'b', 'v' => 'b', 'w' => 'b', 'z' => 'j', 'q' => 'k', 'c' => 'k', 'x' => 's']);
     $w = preg_replace('/[^a-z]|[aeiouyh]/', '', $w);
@@ -86,7 +70,7 @@ function smart_find_employees(string $clause, array $emps): array
             }
             return false;
         });
-        if (!$hits && preg_match('/\p{Bengali}/u', $w)) {
+        if (!$hits) {
             $sk = name_skeleton($w);
             if (strlen($sk) >= 2) $hits = array_filter($emps, function ($e) use ($sk) {
                 foreach (preg_split('/\s+/u', $e['name']) as $part) if (name_skeleton($part) === $sk) return true;
@@ -107,7 +91,7 @@ function smart_parse(string $text, array $c): array
 {
     $emps = db_all("SELECT * FROM employees WHERE company_id = ? AND status = 'active' ORDER BY name", [$c['id']]);
     $norm = smart_normalize($text);
-    $clauses = preg_split('/\s*(?:[,;\n]+|\band then\b|\bthen\b|\band\b(?=\s+(?:give|set|add|run|create|finali|email|send|mark|deduct|bonus|overtime|ot|advance|loan|unpaid|absent|fine|\S+\s+(?:bonus|overtime|advance|unpaid)))| ও | এবং )\s*/iu', $norm) ?: [];
+    $clauses = preg_split('/\s*(?:[,;\n]+|\band then\b|\bthen\b|\band\b(?=\s+(?:give|set|add|run|create|finali|email|send|mark|deduct|bonus|overtime|ot|advance|loan|unpaid|absent|fine|\S+\s+(?:bonus|overtime|advance|unpaid))))\s*/iu', $norm) ?: [];
     $actions = [];
     $answers = [];
     $problems = [];
@@ -348,35 +332,35 @@ function csv_rows(string $path, int $max = 1500): array
     return $rows;
 }
 
-/** Import targets with recognised header synonyms (English and Bangla). */
+/** Import targets with recognised header synonyms. */
 function import_targets(): array
 {
     $t = [
-        'emp_code' => [t('Employee ID'), ['emp code', 'employee id', 'emp id', 'id', 'staff id', 'employee no', 'employee number', 'code', 'কর্মী আইডি', 'আইডি']],
-        'name' => [t('Full name'), ['name', 'full name', 'employee name', 'employee', 'staff name', 'নাম', 'কর্মীর নাম']],
-        'designation' => [t('Designation'), ['designation', 'title', 'job title', 'position', 'role', 'পদবি']],
-        'department' => [t('Department'), ['department', 'dept', 'team', 'division', 'বিভাগ']],
-        'email' => [t('Email'), ['email', 'e-mail', 'mail', 'email address', 'ইমেইল']],
-        'phone' => [t('Phone'), ['phone', 'mobile', 'cell', 'contact', 'phone number', 'ফোন', 'মোবাইল']],
-        'join_date' => [t('Joining date'), ['join date', 'joining date', 'date of joining', 'doj', 'start date', 'hire date', 'যোগদান']],
+        'emp_code' => [t('Employee ID'), ['emp code', 'employee id', 'emp id', 'id', 'staff id', 'employee no', 'employee number', 'code']],
+        'name' => [t('Full name'), ['name', 'full name', 'employee name', 'employee', 'staff name']],
+        'designation' => [t('Designation'), ['designation', 'title', 'job title', 'position', 'role']],
+        'department' => [t('Department'), ['department', 'dept', 'team', 'division']],
+        'email' => [t('Email'), ['email', 'e-mail', 'mail', 'email address']],
+        'phone' => [t('Phone'), ['phone', 'mobile', 'cell', 'contact', 'phone number']],
+        'join_date' => [t('Joining date'), ['join date', 'joining date', 'date of joining', 'doj', 'start date', 'hire date']],
         'payment_method' => [t('Payment method'), ['payment method', 'pay method', 'payment mode', 'mode']],
         'bank_name' => [t('Bank / wallet name'), ['bank', 'bank name', 'wallet']],
-        'account_no' => [t('Account / wallet no.'), ['account', 'account no', 'account number', 'a/c', 'ac no', 'iban', 'bkash number', 'wallet number']],
-        'gross' => [t('Gross salary (auto-split)'), ['gross', 'gross salary', 'salary', 'monthly salary', 'total salary', 'ctc', 'pay', 'মোট বেতন', 'বেতন']],
-        'basic' => [t('Basic Salary'), ['basic', 'basic salary', 'basic pay', 'base', 'base salary', 'regular pay', 'মূল বেতন']],
-        'house_rent' => [t('House Rent'), ['house rent', 'hra', 'housing', 'house rent allowance', 'বাড়ি ভাড়া']],
-        'medical' => [t('Medical Allowance'), ['medical', 'medical allowance', 'health', 'চিকিৎসা']],
-        'conveyance' => [t('Conveyance'), ['conveyance', 'transport', 'travel', 'commute', 'যাতায়াত']],
+        'account_no' => [t('Account / wallet no.'), ['account', 'account no', 'account number', 'a/c', 'ac no', 'iban', 'wallet number', 'mobile money number']],
+        'gross' => [t('Gross salary (auto-split)'), ['gross', 'gross salary', 'salary', 'monthly salary', 'total salary', 'ctc', 'pay']],
+        'basic' => [t('Basic Salary'), ['basic', 'basic salary', 'basic pay', 'base', 'base salary', 'regular pay']],
+        'house_rent' => [t('House Rent'), ['house rent', 'hra', 'housing', 'house rent allowance']],
+        'medical' => [t('Medical Allowance'), ['medical', 'medical allowance', 'health']],
+        'conveyance' => [t('Conveyance'), ['conveyance', 'transport', 'travel', 'commute']],
         'other_allowance' => [t('Other Allowance'), ['other allowance', 'special allowance', 'allowance', 'allowances']],
-        'tax' => [t('Income Tax (TDS)'), ['tax', 'income tax', 'tds', 'paye', 'withholding', 'আয়কর']],
-        'pf' => [t('Provident Fund'), ['pf', 'provident fund', 'epf', 'pension', '401k', 'retirement', 'ভবিষ্য তহবিল']],
+        'tax' => [t('Income Tax (TDS)'), ['tax', 'income tax', 'tds', 'paye', 'withholding']],
+        'pf' => [t('Provident Fund'), ['pf', 'provident fund', 'epf', 'pension', '401k', 'retirement']],
         'other_deduction' => [t('Other Deduction'), ['other deduction', 'deduction', 'deductions']],
-        'adj_bonus' => [t('This month: bonus'), ['bonus', 'incentive', 'বোনাস']],
-        'adj_overtime' => [t('This month: overtime'), ['overtime', 'ot', 'overtime pay', 'ওভারটাইম']],
-        'adj_loan' => [t('This month: advance / loan'), ['advance', 'loan', 'salary advance', 'অগ্রিম']],
-        'adj_unpaid_days' => [t('This month: unpaid days'), ['unpaid days', 'absent', 'absent days', 'lwp', 'leave without pay', 'অনুপস্থিত']],
+        'adj_bonus' => [t('This month: bonus'), ['bonus', 'incentive']],
+        'adj_overtime' => [t('This month: overtime'), ['overtime', 'ot', 'overtime pay']],
+        'adj_loan' => [t('This month: advance / loan'), ['advance', 'loan', 'salary advance']],
+        'adj_unpaid_days' => [t('This month: unpaid days'), ['unpaid days', 'absent', 'absent days', 'lwp', 'leave without pay']],
     ];
-    foreach (custom_fields() as $f) $t['cf_' . $f['key']] = [$f['label'] . ' (' . t('custom') . ')', [mb_strtolower($f['label']), $f['key'], mb_strtolower((string)($f['label_bn'] ?? ''))]];
+    foreach (custom_fields() as $f) $t['cf_' . $f['key']] = [$f['label'] . ' (' . t('custom') . ')', [mb_strtolower($f['label']), $f['key']]];
     return $t;
 }
 
@@ -487,10 +471,10 @@ function explain_payslip(array $p, ?array $prev, string $lang = 'en'): array
 function explain_answer(string $q, array $exp, string $lang = 'en'): string
 {
     $l = mb_strtolower(bn_to_en_digits($q));
-    if (preg_match('/deduct|tax|pf|provident|cut|কর্তন|কর|কাটা/u', $l)) return $exp['faq']['deductions'];
-    if (preg_match('/low|less|reduce|decrease|high|more|increase|different|change|why|কম|বেশি|কেন|পরিবর্তন/u', $l)) return $exp['points'] ? implode(' ', $exp['points']) : $exp['summary'];
-    if (preg_match('/when|date|paid|bank|account|কবে|তারিখ|পরিশোধ/u', $l)) return $exp['faq']['paid'];
-    if (preg_match('/prove|verify|loan|visa|landlord|rent|embassy|share|যাচাই|লোন|ভিসা|ভাড়া/u', $l)) return $exp['faq']['prove'];
-    if (preg_match('/wrong|mistake|error|incorrect|ভুল/u', $l)) return $exp['faq']['wrong'];
+    if (preg_match('/deduct|tax|pf|provident|cut/u', $l)) return $exp['faq']['deductions'];
+    if (preg_match('/low|less|reduce|decrease|high|more|increase|different|change|why/u', $l)) return $exp['points'] ? implode(' ', $exp['points']) : $exp['summary'];
+    if (preg_match('/when|date|paid|bank|account/u', $l)) return $exp['faq']['paid'];
+    if (preg_match('/prove|verify|loan|visa|landlord|rent|embassy|share/u', $l)) return $exp['faq']['prove'];
+    if (preg_match('/wrong|mistake|error|incorrect/u', $l)) return $exp['faq']['wrong'];
     return $exp['summary'];
 }

@@ -7,7 +7,6 @@
     <div class="fieldset-title"><?= e(t('Profile')) ?></div>
     <div class="field"><label class="label"><?= e(t('Name')) ?></label><input class="input" name="name" value="<?= e($u['name']) ?>" required></div>
     <div class="field"><label class="label"><?= e(t('Email')) ?></label><input class="input" value="<?= e($u['email']) ?>" disabled></div>
-    <div class="field"><label class="label"><?= e(t('Language')) ?></label><select class="select" name="lang"><option value="en" <?= $u['lang'] === 'en' ? 'selected' : '' ?>>English</option><option value="bn" <?= $u['lang'] === 'bn' ? 'selected' : '' ?>>বাংলা</option></select></div>
     <hr>
     <div class="fieldset-title"><?= e(t('Change password')) ?></div>
     <div class="field"><label class="label"><?= e(t('Current password')) ?></label><input class="input" type="password" name="current_password" autocomplete="current-password"></div>

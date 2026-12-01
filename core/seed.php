@@ -11,15 +11,14 @@ function seed_demo(): void
     if (db_val('SELECT 1 FROM users WHERE email = ?', [$email])) return;
 
     $cid = db_insert('companies', [
-        'name' => 'Nodi Digital Ltd. (Demo)',
-        'address' => "House 12, Road 5, Dhanmondi\nDhaka 1205, Bangladesh",
-        'phone' => '+880 1700-000000',
+        'name' => 'Brightline Studio (Demo)', 'country' => 'US', 'currency' => 'USD',
+        'address' => "350 Market Street, Suite 400\nSan Francisco, CA 94105, United States",
+        'phone' => '+1 415-555-0100',
         'email' => 'hr@example.com',
         'website' => 'https://example.com',
-        'tin' => '000000000000',
-        'signatory_name' => 'Farhana Akter',
-        'signatory_title' => 'Head of HR & Finance',
-        'payslip_lang' => 'en',
+        'tin' => '00-0000000',
+        'signatory_name' => 'Dana Whitfield',
+        'signatory_title' => 'Head of People & Finance',
         'show_amounts' => 1,
         'status' => 'active',
         'created_at' => now(),
@@ -27,25 +26,25 @@ function seed_demo(): void
     db_insert('users', ['role' => 'employer', 'company_id' => $cid, 'name' => 'Demo Admin', 'email' => $email, 'password_hash' => password_hash('demo12345', PASSWORD_DEFAULT), 'status' => 'active', 'lang' => 'en', 'created_at' => now()]);
 
     $people = [
-        ['Rahim Uddin', 'Senior Software Engineer', 'Engineering', 'bank', 'Dutch-Bangla Bank', '1021034567890', 60000],
-        ['Nusrat Jahan', 'Product Designer', 'Design', 'bank', 'BRAC Bank', '1501203344556', 45000],
-        ['Tanvir Hasan', 'Frontend Developer', 'Engineering', 'bkash', 'bKash', '01711000001', 38000],
-        ['Sadia Islam', 'HR Executive', 'Human Resources', 'bank', 'City Bank', '2302456789012', 32000],
-        ['Mehedi Hasan', 'QA Engineer', 'Engineering', 'nagad', 'Nagad', '01811000002', 30000],
-        ['Sharmin Sultana', 'Accounts Officer', 'Finance', 'bank', 'Eastern Bank', '1041122334455', 34000],
-        ['Arif Hossain', 'Customer Support Lead', 'Support', 'bkash', 'bKash', '01911000003', 26000],
-        ['Jannatul Ferdous', 'Marketing Associate', 'Marketing', 'bank', 'Islami Bank', '2050101234567', 28000],
+        ['Daniel Brooks', 'Senior Software Engineer', 'Engineering', 'bank', 'First Harbor Bank', '1021034567890', 9500],
+        ['Priya Nair', 'Product Designer', 'Design', 'bank', 'Union Trust', '1501203344556', 7200],
+        ['Tomas Novak', 'Frontend Developer', 'Engineering', 'wallet', 'Mobile money', '+420601000001', 6100],
+        ['Sofia Alvarez', 'HR Executive', 'Human Resources', 'bank', 'City Savings', '2302456789012', 5200],
+        ['Kwame Mensah', 'QA Engineer', 'Engineering', 'wallet', 'Mobile money', '+233201000002', 4800],
+        ['Hannah Weiss', 'Accounts Officer', 'Finance', 'bank', 'Lakeside Bank', '1041122334455', 5400],
+        ['Liam Carter', 'Customer Support Lead', 'Support', 'bank', 'Union Trust', '1911000003', 4200],
+        ['Aiko Tanaka', 'Marketing Associate', 'Marketing', 'cash', '', '', 4500],
     ];
     $emps = [];
     foreach ($people as $i => [$name, $des, $dept, $pm, $bank, $acc, $gross]) {
-        // Typical BD structure: basic 60%, house rent 30%, medical 5%, conveyance 5%
+        // Pay structure: basic 60%, housing 30%, medical 5%, transport 5%
         $basic = round($gross * 0.6);
         $row = [
-            'company_id' => $cid, 'emp_code' => sprintf('ND-%03d', $i + 1), 'name' => $name, 'designation' => $des, 'department' => $dept,
-            'email' => null, 'phone' => '+8801' . str_pad((string)(700000000 + $i * 1111), 9, '0', STR_PAD_LEFT),
+            'company_id' => $cid, 'emp_code' => sprintf('BS-%03d', $i + 1), 'name' => $name, 'designation' => $des, 'department' => $dept,
+            'email' => null, 'phone' => '+1415555' . str_pad((string)(1000 + $i * 11), 4, '0', STR_PAD_LEFT),
             'join_date' => date('Y-m-d', strtotime('-' . (8 + $i * 5) . ' months')), 'payment_method' => $pm, 'bank_name' => $bank, 'account_no' => $acc,
             'basic' => $basic, 'house_rent' => round($gross * 0.3), 'medical' => round($gross * 0.05), 'conveyance' => $gross - $basic - round($gross * 0.3) - round($gross * 0.05),
-            'other_allowance' => 0, 'tax' => $gross >= 45000 ? round($gross * 0.03) : 0, 'pf' => round($basic * 0.05), 'other_deduction' => 0,
+            'other_allowance' => 0, 'tax' => $gross >= 6000 ? round($gross * 0.03) : 0, 'pf' => round($basic * 0.05), 'other_deduction' => 0,
             'status' => 'active', 'created_at' => now(),
         ];
         $row['id'] = db_insert('employees', $row);
@@ -117,9 +116,9 @@ function enrich_demo(): void
         db_insert('salary_changes', ['company_id' => $cid, 'employee_id' => $e['id'], 'effective_period' => date('Y-m', strtotime('first day of -2 months')), 'old_salary' => json_encode($old), 'new_salary' => json_encode($new), 'reason' => 'Annual increment', 'status' => 'applied', 'created_by' => $owner, 'created_at' => now(), 'applied_at' => now()]);
     }
     if (!db_val("SELECT 1 FROM documents WHERE company_id = ? AND status = 'issued'", [$cid])) {
-        document_issue($c, (int)$emps[0]['id'], 'salary_certificate', ['addressed_to' => 'The Visa Officer, Embassy of Italy, Dhaka', 'purpose' => 'Tourist visa application'], $owner);
-        document_issue($c, (int)$emps[1]['id'], 'employment_letter', ['addressed_to' => 'City Bank PLC', 'purpose' => 'Home loan application'], $owner);
+        document_issue($c, (int)$emps[0]['id'], 'salary_certificate', ['addressed_to' => 'The Visa Officer, Embassy of Italy', 'purpose' => 'Tourist visa application'], $owner);
+        document_issue($c, (int)$emps[1]['id'], 'employment_letter', ['addressed_to' => 'Union Trust Bank', 'purpose' => 'Home loan application'], $owner);
         document_issue($c, (int)$emps[3]['id'], 'income_statement', ['year' => (int)date('Y')], $owner);
-        db_insert('documents', ['company_id' => $cid, 'employee_id' => $emps[4]['id'], 'type' => 'employment_letter', 'status' => 'requested', 'addressed_to' => 'Canadian High Commission', 'purpose' => 'Visitor visa', 'requested_by' => $owner, 'created_at' => now()]);
+        db_insert('documents', ['company_id' => $cid, 'employee_id' => $emps[4]['id'], 'type' => 'employment_letter', 'status' => 'requested', 'addressed_to' => 'Consulate of Canada', 'purpose' => 'Visitor visa', 'requested_by' => $owner, 'created_at' => now()]);
     }
 }

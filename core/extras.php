@@ -21,7 +21,7 @@ function feature_tiers(): array
 function feature_names(): array
 {
     return [
-        'festival_bonus' => t('One-click festival bonus'), 'payment_file' => t('Bank & bKash payment files'), 'whatsapp' => t('Send payslips on WhatsApp'),
+        'festival_bonus' => t('One-click festival bonus'), 'payment_file' => t('Bank & mobile-money payment files'), 'whatsapp' => t('Send payslips on WhatsApp'),
         'paste' => t('Paste from Excel'), 'checks' => t('Checks before issuing'), 'reminders' => t('Pay-day & Labour Act reminders'), 'reports' => t('Reports & Excel exports'),
         'increments' => t('Increments with letters'), 'stamp' => t('Company seal & signature'), 'tax_certificate' => t('Tax deduction certificates'), 'settlement' => t('Final settlement statements'),
     ];
@@ -87,7 +87,7 @@ function festival_bonus_apply(array $c, array $run, string $label, string $mode,
 function payment_file_rows(array $run, string $kind): array
 {
     $rows = db_all('SELECT p.net, p.code, e.emp_code, e.name, e.payment_method, e.bank_name, e.account_no, e.phone FROM payslips p JOIN employees e ON e.id = p.employee_id WHERE p.run_id = ? AND p.status <> \'revoked\' ORDER BY e.name', [$run['id']]);
-    $mfs = ['bkash', 'nagad', 'rocket', 'wallet'];
+    $mfs = ['wallet'];
     $out = [];
     foreach ($rows as $r) {
         $m = (string)$r['payment_method'];
@@ -102,10 +102,7 @@ function payment_file_rows(array $run, string $kind): array
 
 function mobile_wallet_number(?string $n): string
 {
-    $d = preg_replace('/\D+/', '', bn_to_en_digits((string)$n));
-    if (str_starts_with($d, '880')) $d = substr($d, 2);
-    if (strlen($d) === 10 && $d[0] === '1') $d = '0' . $d;
-    return $d;
+    return preg_replace('/\D+/', '', (string)$n);
 }
 
 /* ---------------- Checks before issuing ---------------- */
@@ -130,7 +127,7 @@ function run_checks(array $c, array $run): array
         if ($s['join_date'] && $s['join_date'] > $end) $out[] = ['level' => 'warn', 'slip' => $s['id'], 'text' => sprintf(t('%s joins on %s, after this month ends.'), $s['name'], date_fmt($s['join_date']))];
         $m = (string)$s['payment_method'];
         if ($m === 'bank' && trim((string)$s['account_no']) === '') $out[] = ['level' => 'warn', 'slip' => $s['id'], 'text' => sprintf(t('%s is paid by bank but has no account number.'), $s['name'])];
-        if (in_array($m, ['bkash', 'nagad', 'rocket', 'wallet'], true) && strlen(mobile_wallet_number($s['account_no'] ?: $s['phone'])) < 11) $out[] = ['level' => 'warn', 'slip' => $s['id'], 'text' => sprintf(t('%s is paid by %s but has no valid wallet number.'), $s['name'], payment_method_label($m))];
+        if ($m === 'wallet' && strlen(mobile_wallet_number($s['account_no'] ?: $s['phone'])) < 7) $out[] = ['level' => 'warn', 'slip' => $s['id'], 'text' => sprintf(t('%s is paid by %s but has no valid wallet number.'), $s['name'], payment_method_label($m))];
         if ((float)($adj['unpaid_days'] ?? 0) >= 10) $out[] = ['level' => 'info', 'slip' => $s['id'], 'text' => sprintf(t('%s has %s unpaid days this month.'), $s['name'], num($adj['unpaid_days'] + 0))];
         if ((float)$s['net'] <= 0) $out[] = ['level' => 'warn', 'slip' => $s['id'], 'text' => sprintf(t('%s has no net pay this month.'), $s['name'])];
     }
@@ -145,7 +142,7 @@ function run_checks(array $c, array $run): array
 
 /* ---------------- WhatsApp ---------------- */
 
-function wa_number(?string $phone, string $country = 'BD'): string
+function wa_number(?string $phone, string $country = 'US'): string
 {
     $d = preg_replace('/\D+/', '', bn_to_en_digits((string)$phone));
     if ($d === '') return '';
@@ -163,7 +160,6 @@ function wa_link(string $number, string $text): string
 
 function wa_payslip_text(array $c, string $name, string $period, string $code, string $lang = 'en'): string
 {
-    if ($lang === 'bn') return sprintf("আসসালামু আলাইকুম %s,\n%s মাসের আপনার পে-স্লিপ তৈরি। দেখুন ও ডাউনলোড করুন:\n%s\n\nকোড: %s\n— %s", $name, period_label($period, 'bn'), verify_url($code), $code, $c['name']);
     return sprintf("Hello %s,\nYour payslip for %s is ready. View and download it here:\n%s\n\nCode: %s\n— %s", $name, period_label($period, 'en'), verify_url($code), $code, $c['name']);
 }
 
@@ -180,12 +176,12 @@ function paste_parse(string $text): array
     foreach ($head as $i => $h) {
         $field = match (true) {
             (bool)preg_match('/^(emp(loyee)?[ _]?(id|code|no)?|id|code|staff ?id)$/u', $h) => 'id',
-            (bool)preg_match('/^(name|employee name|full name|নাম)$/u', $h) => 'name',
-            (bool)preg_match('/(overtime|^ot$|ওভারটাইম)/u', $h) => 'overtime',
-            (bool)preg_match('/(bonus|বোনাস)/u', $h) => 'bonus',
-            (bool)preg_match('/(advance|loan|অগ্রিম)/u', $h) => 'loan',
-            (bool)preg_match('/(unpaid|absent|absence|অনুপস্থিত)/u', $h) => 'unpaid_days',
-            (bool)preg_match('/(other|deduction|fine|কর্তন)/u', $h) => 'other',
+            (bool)preg_match('/^(name|employee name|full name)$/u', $h) => 'name',
+            (bool)preg_match('/(overtime|^ot$)/u', $h) => 'overtime',
+            (bool)preg_match('/(bonus)/u', $h) => 'bonus',
+            (bool)preg_match('/(advance|loan)/u', $h) => 'loan',
+            (bool)preg_match('/(unpaid|absent|absence)/u', $h) => 'unpaid_days',
+            (bool)preg_match('/(other|deduction|fine)/u', $h) => 'other',
             (bool)preg_match('/(note|remark)/u', $h) => 'note',
             default => null,
         };
@@ -237,7 +233,7 @@ function apply_due_increments(array $c, string $upTo): int
 /** [start period, end period, label] of the tax year that starts in $year. */
 function tax_year(array $c, int $year): array
 {
-    if (($c['country'] ?? 'BD') === 'BD') return [$year . '-07', ($year + 1) . '-06', $year . '–' . substr((string)($year + 1), 2)];
+    if (($c['country'] ?? 'US') === 'BD') return [$year . '-07', ($year + 1) . '-06', $year . '–' . substr((string)($year + 1), 2)];
     if (($c['country'] ?? '') === 'IN') return [$year . '-04', ($year + 1) . '-03', $year . '–' . substr((string)($year + 1), 2)];
     return [$year . '-01', $year . '-12', (string)$year];
 }
@@ -322,7 +318,7 @@ function run_reminders(): array
             $send('payday:' . $period, sprintf(t('%s payroll is not issued yet', 'en'), $label), sprintf(t("Hello,\n\nPay day is close and the %s payroll for %s has not been issued yet. %s", 'en'), $label, $c['name'], $run ? 'A draft is ready to review.' : 'Create it in one click from Payroll.'), $run ? '/app/payroll/' . $run['id'] : '/app/payroll');
         }
         // 2) Bangladesh Labour Act: wages before the 7th working day after the wage period
-        if (($c['country'] ?? 'BD') === 'BD') {
+        if (($c['country'] ?? 'US') === 'BD') {
             $prevPeriod = date('Y-m', strtotime('first day of last month'));
             $deadline = nth_working_day($c, $period, 7);
             $prev = db_one('SELECT * FROM payroll_runs WHERE company_id = ? AND period = ?', [$c['id'], $prevPeriod]);

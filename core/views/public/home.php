@@ -19,7 +19,7 @@ $heroAmt = fn($v) => currency_symbol($heroCur) . money_fmt(round($v * ($heroCur 
       <div class="hero-trust">
         <span><?= icon('check', 16) ?> <?= e(t('No credit card')) ?></span>
         <span><?= icon('check', 16) ?> <?= e(t('20 currencies')) ?></span>
-        <span><?= icon('check', 16) ?> <?= e(t('English & বাংলা')) ?></span>
+        <span><?= icon('check', 16) ?> <?= e(t('20 currencies, any country')) ?></span>
         <span><?= icon('check', 16) ?> <?= e(t('Works on any phone')) ?></span>
       </div>
     </div>
@@ -137,7 +137,7 @@ $heroAmt = fn($v) => currency_symbol($heroCur) . money_fmt(round($v * ($heroCur 
         ['shield', t('Employer trust check'), t('Every check shows whether the employer owns its domain, was reviewed by us, and how long it has run payroll. Fake companies stand out.')],
         ['users', t('Team roles and approval'), t('HR prepares payroll, the accountant approves it. Each person has their own sign-in, and every action is logged.')],
         ['calendar', t('Leave, advances and festival bonus'), t('Leave requests and balances, salary advances repaid in instalments, and Eid bonus for everyone in one click.')],
-        ['bank', t('Pay and report in minutes'), t('Bank and bKash/Nagad payment files, payslips sent on WhatsApp, Excel reports, and reminders before the legal pay deadline.')],
+        ['bank', t('Pay and report in minutes'), t('Bank and mobile-money payment files, payslips sent on WhatsApp, Excel reports, and reminders before the legal pay deadline.')],
       ] as [$ic, $h, $p]): ?>
         <div class="feat"><div class="ic-wrap"><?= icon($ic, 20) ?></div><h3><?= e($h) ?></h3><p><?= e($p) ?></p></div>
       <?php endforeach; ?>
@@ -162,7 +162,7 @@ $heroAmt = fn($v) => currency_symbol($heroCur) . money_fmt(round($v * ($heroCur 
   <div class="container">
     <div class="section-head" style="margin-bottom:22px"><span class="kicker"><?= e(t('Worldwide')) ?></span><h2><?= e(t('Local payslips, wherever your team works')) ?></h2><p><?= e(t('Pick your country and PaySlip.tech uses its currency and payslip terms automatically.')) ?></p></div>
     <div class="country-chips">
-      <?php foreach ([['🇺🇸', 'United States', 'USD · Pay Stub · FICA'], ['🇨🇦', 'Canada', 'CAD · CPP / EI'], ['🇬🇧', 'United Kingdom', 'GBP · PAYE · NI'], ['🇪🇺', 'Europe', 'EUR · SEK · PLN · CHF'], ['🇧🇩', 'Bangladesh', 'BDT · বাংলা'], ['🇮🇳', 'India', 'INR · EPF · TDS'], ['🇵🇰', 'Pakistan', 'PKR · EOBI'], ['🇱🇰', 'Sri Lanka & Nepal', 'LKR · NPR'], ['🇦🇪', 'Gulf', 'AED · SAR'], ['🇦🇺', 'Australia & NZ', 'AUD · NZD']] as [$f, $n, $d]): ?>
+      <?php foreach ([['🇺🇸', 'United States', 'USD · Pay Stub · FICA'], ['🇨🇦', 'Canada', 'CAD · CPP / EI'], ['🇬🇧', 'United Kingdom', 'GBP · PAYE · NI'], ['🇪🇺', 'Europe', 'EUR · SEK · PLN · CHF'], ['🇧🇩', 'Bangladesh', 'BDT'], ['🇮🇳', 'India', 'INR · EPF · TDS'], ['🇵🇰', 'Pakistan', 'PKR · EOBI'], ['🇱🇰', 'Sri Lanka & Nepal', 'LKR · NPR'], ['🇦🇪', 'Gulf', 'AED · SAR'], ['🇦🇺', 'Australia & NZ', 'AUD · NZD']] as [$f, $n, $d]): ?>
         <div class="chip"><span class="flag"><?= $f ?></span><div><b><?= e($n) ?></b><span><?= e($d) ?></span></div></div>
       <?php endforeach; ?>
     </div>

@@ -34,7 +34,7 @@ function emp_dashboard(): void
         if ($left > 0) { $loanLeft += $left; $loanCount++; }
     }
     $deadline = null;
-    if (($c['country'] ?? 'BD') === 'BD') {
+    if (($c['country'] ?? 'US') === 'BD') {
         $prev = db_one('SELECT id, status FROM payroll_runs WHERE company_id = ? AND period = ?', [$cid, date('Y-m', strtotime('first day of last month'))]);
         $d = nth_working_day($c, $period, 7);
         if ($stats['employees'] > 0 && (!$prev || $prev['status'] === 'draft') && $d >= date('Y-m-d')) $deadline = ['date' => $d, 'period' => date('Y-m', strtotime('first day of last month')), 'run' => $prev];
@@ -106,7 +106,7 @@ function emp_employee_save(): void
         'email' => mb_strtolower(mb_substr((string)input('email'), 0, 190)) ?: null,
         'phone' => mb_substr((string)input('phone'), 0, 60) ?: null,
         'join_date' => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)input('join_date')) ? (string)input('join_date') : null,
-        'payment_method' => array_key_exists((string)input('payment_method'), payment_methods_for($c['country'] ?? 'BD')) ? (string)input('payment_method') : 'bank',
+        'payment_method' => array_key_exists((string)input('payment_method'), payment_methods_for($c['country'] ?? 'US')) ? (string)input('payment_method') : 'bank',
         'bank_name' => mb_substr((string)input('bank_name'), 0, 190) ?: null,
         'account_no' => mb_substr((string)input('account_no'), 0, 80) ?: null,
     ];
@@ -367,6 +367,7 @@ function emp_payslip_revoke(string $id): void
     db_update('payslips', ['status' => 'revoked', 'revoked_at' => now(), 'revoke_reason' => $reason], 'id = ?', [$p['id']]);
     log_activity((int)$c['id'], 'Revoked payslip ' . $p['code']);
     webhook_emit((int)$c['id'], 'payslip.revoked', ['code' => $p['code'], 'reason' => $reason]);
+    watch_notify((string)$p['code'], 'payslip.revoked', ['reason' => $reason]);
     flash('success', sprintf(t('Payslip %s revoked. Verifiers will now see it as revoked.'), $p['code']));
     back('/app/payslips');
 }
@@ -398,9 +399,8 @@ function emp_settings_save(): void
         $data[$k] = mb_substr((string)input($k), 0, $max) ?: null;
     }
     $data['address'] = mb_substr((string)input('address'), 0, 500) ?: null;
-    $data['payslip_lang'] = in_array(input('payslip_lang'), ['en', 'bn'], true) ? (string)input('payslip_lang') : 'en';
     $country = strtoupper((string)input('country'));
-    $data['country'] = isset(countries()[$country]) ? $country : ($c['country'] ?? 'BD');
+    $data['country'] = isset(countries()[$country]) ? $country : ($c['country'] ?? 'US');
     $cur = strtoupper((string)input('currency'));
     $data['currency'] = isset(CURRENCIES[$cur]) ? $cur : countries()[$data['country']][1];
     if (input('reset_labels') || $data['country'] !== ($c['country'] ?? '')) {

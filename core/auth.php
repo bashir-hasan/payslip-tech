@@ -35,15 +35,12 @@ function login_user(array $u): void
     $_SESSION['_ua'] = ua_fingerprint();
     $_SESSION['_csrf'] = bin2hex(random_bytes(32));
     db_update('users', ['last_login_at' => now(), 'failed_logins' => 0, 'locked_until' => null], 'id = ?', [$u['id']]);
-    if (!empty($u['lang'])) set_lang($u['lang']);
 }
 
 function logout_user(): void
 {
-    $lang = lang();
     $_SESSION = [];
     session_regenerate_id(true);
-    $_SESSION['lang'] = $lang;
 }
 
 function require_login(): array
@@ -79,7 +76,7 @@ function my_company(): array
     $c = db_one('SELECT * FROM companies WHERE id = ?', [$u['company_id']]);
     if (!$c) abort(403);
     enforce_company_role($u);
-    currency_context($c['currency'] ?? 'BDT');
+    currency_context($c['currency'] ?? 'USD');
     return $c;
 }
 

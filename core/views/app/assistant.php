@@ -1,9 +1,7 @@
 <?php
-$examples = lang() === 'bn'
-    ? ['এই মাসের বেতন প্রক্রিয়া চালাও', 'রহিম বোনাস ৫০০০, সাদিয়া ২ দিন অনুপস্থিত', 'সবাইকে বোনাস ২০০০', 'চূড়ান্ত করো এবং ইমেইল পাঠাও', 'মোট বেতন কত?']
-    : ['Run payroll for this month', 'Rahim bonus 5000, Sadia 2 unpaid days', 'Give everyone 2000 bonus', 'Tanvir overtime 3500 and advance 2000', 'Finalise and email payslips', 'Add employee Karim Ali as Driver salary 20000', 'What is the total payroll?', 'Who has no email?'];
+$examples = ['Run payroll for this month', 'Rahim bonus 5000, Sadia 2 unpaid days', 'Give everyone 2000 bonus', 'Tanvir overtime 3500 and advance 2000', 'Finalise and email payslips', 'Add employee Karim Ali as Driver salary 20000', 'What is the total payroll?', 'Who has no email?'];
 ?>
-<div class="page-head"><div><h1><?= e(t('Smart assistant')) ?></h1><p><?= e(t('Tell it what to do in plain English or Bangla. It shows a preview and only changes anything after you press Apply.')) ?></p></div>
+<div class="page-head"><div><h1><?= e(t('Smart assistant')) ?></h1><p><?= e(t('Tell it what to do in plain English. It shows a preview and only changes anything after you press Apply.')) ?></p></div>
   <div class="row"><span class="badge badge-brand plain"><?= e(sprintf(t('%s of %s actions left this month'), num($remaining), num($limit))) ?></span>
   <?php if ($history): ?><form method="post" action="<?= e(url('/app/assistant/clear')) ?>"><?= csrf_field() ?><button class="btn btn-ghost btn-sm"><?= e(t('Clear')) ?></button></form><?php endif; ?></div>
 </div>

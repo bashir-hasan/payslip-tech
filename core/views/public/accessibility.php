@@ -12,7 +12,7 @@
     <li>Visible focus outlines for keyboard users, and all features work without a mouse.</li>
     <li>Text and controls meet AA colour contrast in both light and dark mode.</li>
     <li>Pages work at 200% zoom and on small screens, and respect the "reduce motion" setting.</li>
-    <li>Payslips and documents are real text, not images, and can be read in English or Bangla.</li>
+    <li>Payslips and documents are real text, not images, and can be read with a screen reader.</li>
     <li>QR codes always come with a written verification code and link, so nobody needs a camera to verify.</li>
   </ul>
   <h2>Known limitations</h2>

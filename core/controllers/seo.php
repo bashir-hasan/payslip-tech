@@ -26,14 +26,13 @@ function seo_sitemap(): void
 {
     header('Content-Type: application/xml; charset=utf-8');
     $pages = ['/' => ['1.0', 'weekly'], '/verify' => ['0.9', 'monthly'], '/developers' => ['0.7', 'monthly'], '/whats-new' => ['0.5', 'weekly'], '/check' => ['0.6', 'monthly'], '/register' => ['0.6', 'monthly'], '/privacy' => ['0.3', 'yearly'], '/terms' => ['0.3', 'yearly']];
-    $last = date('Y-m-d', max(filemtime(APP . '/views/public/home.php'), filemtime(APP . '/lang/bn.php')));
+    $last = date('Y-m-d', filemtime(APP . '/views/public/home.php'));
     echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
     echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' . "\n";
     foreach ($pages as $path => [$prio, $freq]) {
-        foreach (['en', 'bn'] as $l) {
-            echo "  <url>\n    <loc>" . e(canonical_url($path, $l)) . "</loc>\n    <lastmod>$last</lastmod>\n    <changefreq>$freq</changefreq>\n    <priority>" . ($l === 'bn' ? number_format((float)$prio - 0.1, 1) : $prio) . "</priority>\n";
+        foreach (['en'] as $l) {
+            echo "  <url>\n    <loc>" . e(canonical_url($path, $l)) . "</loc>\n    <lastmod>$last</lastmod>\n    <changefreq>$freq</changefreq>\n    <priority>" . $prio . "</priority>\n";
             echo '    <xhtml:link rel="alternate" hreflang="en" href="' . e(canonical_url($path, 'en')) . '"/>' . "\n";
-            echo '    <xhtml:link rel="alternate" hreflang="bn" href="' . e(canonical_url($path, 'bn')) . '"/>' . "\n";
             echo '    <xhtml:link rel="alternate" hreflang="x-default" href="' . e(canonical_url($path, 'en')) . '"/>' . "\n";
             echo "  </url>\n";
         }
@@ -41,7 +40,7 @@ function seo_sitemap(): void
     // Blog index + articles (each article exists in one language)
     $posts = db_all("SELECT slug, lang, cover, updated_at FROM posts WHERE status = 'published' AND published_at <= NOW() ORDER BY published_at DESC");
     $blogLast = $posts ? substr(max(array_column($posts, 'updated_at')), 0, 10) : $last;
-    foreach (['en', 'bn'] as $l) {
+    foreach (['en'] as $l) {
         echo "  <url>\n    <loc>" . e(canonical_url('/blog', $l)) . "</loc>\n    <lastmod>$blogLast</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n";
     }
     foreach ($posts as $p) {
@@ -62,11 +61,11 @@ function seo_llms(): void
     foreach (home_faqs('en') as [$q, $a]) $faq .= "\n### $q\n$a\n";
     $extra = trim((string)setting('llms_extra', ''));
     echo "# " . site_name() . "\n\n";
-    echo "> " . site_name() . " is an online payroll and payslip-verification platform for teams worldwide (US, Canada, UK and Europe, South Asia, the Gulf, Australia and more). Employers run monthly payroll and issue payslips and pay stubs in English or Bangla, in 20 currencies, with local payslip terms. Every payslip carries a QR code and a digital fingerprint (HMAC-SHA256). Banks, landlords, embassies and employers can verify any payslip for free at {$o}/verify, by scanning its QR code, or through a JSON API.\n\n";
+    echo "> " . site_name() . " is an online payroll and payslip-verification platform for teams worldwide (US, Canada, UK and Europe, South Asia, the Gulf, Australia and more). Employers run monthly payroll and issue payslips and pay stubs in 20 currencies, with local payslip terms. Every payslip carries a QR code and a digital fingerprint (HMAC-SHA256). Banks, landlords, embassies and employers can verify any payslip for free at {$o}/verify, by scanning its QR code, or through a JSON API.\n\n";
     echo "## Key facts\n";
     echo "- Users: employers (payroll), employees (self-service portal), verifiers (banks, landlords, embassies, HR)\n";
     echo "- Plans: Free (up to 5 employees), Starter and Business paid plans; verification is always free\n";
-    echo "- Automation: auto monthly payroll, plain-language smart assistant (English and Bangla), Excel/CSV smart import, payslip explanations\n";
+    echo "- Automation: auto monthly payroll, plain-language smart assistant , Excel/CSV smart import, payslip explanations\n";
     echo "- Payslip code format: PS-XXXX-XXXX\n";
     echo "- Verification results: valid, revoked, tampered (integrity check failed), not_found\n";
     echo "- Bank account numbers are never shown to verifiers\n\n";

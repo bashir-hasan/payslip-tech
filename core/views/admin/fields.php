@@ -10,7 +10,7 @@
       <tbody>
       <?php foreach ($fields as $i => $f): $btn = function ($action, $extra, $label, $cls = 'btn-light') use ($f) { return '<form method="post" action="' . e(url('/admin/fields')) . '" style="display:inline">' . csrf_field() . '<input type="hidden" name="action" value="' . e($action) . '"><input type="hidden" name="key" value="' . e($f['key']) . '">' . $extra . '<button class="btn btn-sm ' . $cls . '">' . $label . '</button></form>'; }; ?>
         <tr>
-          <td class="first"><b><?= e($f['label']) ?></b><?php if (!empty($f['label_bn'])): ?> <span class="muted">· <?= e($f['label_bn']) ?></span><?php endif; ?><div class="small muted mono"><?= e($f['key']) ?><?= $f['type'] === 'select' ? ' · ' . e($f['options']) : '' ?></div></td>
+          <td class="first"><b><?= e($f['label']) ?></b><div class="small muted mono"><?= e($f['key']) ?><?= $f['type'] === 'select' ? ' · ' . e($f['options']) : '' ?></div></td>
           <td data-l="<?= e(t('Type')) ?>"><?= e($types[$f['type']] ?? $f['type']) ?></td>
           <td data-l="<?= e(t('On payslip')) ?>"><?= $btn('toggle', '<input type="hidden" name="prop" value="on_payslip">', e(!empty($f['on_payslip']) ? t('Yes') : t('No'))) ?></td>
           <td data-l="<?= e(t('Required')) ?>"><?= $btn('toggle', '<input type="hidden" name="prop" value="required">', e(!empty($f['required']) ? t('Yes') : t('No'))) ?></td>
@@ -33,7 +33,6 @@
     <div class="card-head"><h3><?= e(t('Add a field')) ?></h3></div>
     <div class="card-body">
       <div class="field"><label class="label"><?= e(t('Label (English)')) ?> *</label><input class="input" name="label" maxlength="60" required placeholder="<?= e(t('e.g. Blood group')) ?>"></div>
-      <div class="field"><label class="label"><?= e(t('Label (Bangla)')) ?></label><input class="input" name="label_bn" maxlength="60" placeholder="রক্তের গ্রুপ"></div>
       <div class="field"><label class="label"><?= e(t('Type')) ?></label><select class="select" name="type"><?php foreach ($types as $k => $l): ?><option value="<?= e($k) ?>"><?= e($l) ?></option><?php endforeach; ?></select></div>
       <div class="field"><label class="label"><?= e(t('Dropdown options (comma separated)')) ?></label><input class="input" name="options" placeholder="A+, A-, B+, B-, O+, O-, AB+, AB-"><span class="hint"><?= e(t('Only used for the Dropdown type.')) ?></span></div>
       <label class="check" style="margin-bottom:10px"><input type="checkbox" name="on_payslip" value="1"> <?= e(t('Show on payslips')) ?></label>

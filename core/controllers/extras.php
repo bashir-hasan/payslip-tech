@@ -62,7 +62,7 @@ function emp_run_payfile(string $id, string $kind): void
     require_feature($c, 'payment_file', '/app/payroll/' . $run['id']);
     $rows = payment_file_rows($run, $kind);
     $ref = 'Salary ' . date('M Y', strtotime($run['period'] . '-01'));
-    $cur = $c['currency'] ?? 'BDT';
+    $cur = $c['currency'] ?? 'USD';
     if ($kind === 'mfs') {
         $head = ['Wallet number', 'Amount', 'Name', 'Provider', 'Reference', 'Employee ID'];
         $data = array_map(fn($r) => [mobile_wallet_number($r['account_no'] ?: $r['phone']), round((float)$r['net'], 2), $r['name'], payment_method_label($r['payment_method'], 'en'), $ref, $r['emp_code']], $rows);

@@ -1,34 +1,18 @@
 <?php
 declare(strict_types=1);
 
+/** PaySlip.tech is English only. These helpers stay so views keep one place to change wording. */
 function lang(): string
 {
-    static $l = null;
-    if ($l !== null) return $l;
-    $l = $_SESSION['lang'] ?? ($_COOKIE['pst_lang'] ?? 'en');
-    if (!in_array($l, ['en', 'bn'], true)) $l = 'en';
-    return $l;
+    return 'en';
 }
 
-function set_lang(string $l): void
-{
-    if (!in_array($l, ['en', 'bn'], true)) return;
-    $_SESSION['lang'] = $l;
-    setcookie('pst_lang', $l, ['expires' => time() + 31536000, 'path' => base_path() ?: '/', 'samesite' => 'Lax', 'secure' => is_https(), 'httponly' => true]);
-}
-
-/** Translate an English string. Falls back to the English text. */
 function t(string $text, ?string $lang = null): string
 {
-    static $dict = null;
-    $lang = $lang ?? lang();
-    if ($lang === 'en') return $text;
-    if ($dict === null) $dict = require APP . '/lang/bn.php';
-    return $dict[$text] ?? $text;
+    return $text;
 }
 
-/** Translate for a payslip document in a fixed language. */
-function tp(string $text, string $lang): string
+function tp(string $text, string $lang = 'en'): string
 {
-    return t($text, $lang);
+    return $text;
 }

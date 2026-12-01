@@ -9,8 +9,7 @@
       <tr><td><code>__Host-pst</code> or <code>pst_sess</code></td><td>Keeps you signed in and protects forms against forgery</td><td>Until you close the browser or sign out</td></tr>
       <tr><td><code>pst_consent</code></td><td>Remembers your cookie choice</td><td>12 months</td></tr>
       <tr><td><code>pst_theme</code></td><td>Remembers light or dark mode, only if you switch it</td><td>12 months</td></tr>
-      <tr><td><code>lang</code> (in the session)</td><td>Remembers English or Bangla</td><td>Session</td></tr>
-    </tbody>
+          </tbody>
   </table></div>
   <h2>Analytics and marketing (optional)</h2>
   <?php if (has_custom_scripts()): ?>

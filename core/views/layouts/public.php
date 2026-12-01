@@ -14,7 +14,7 @@
       <a class="nl" href="<?= e(url('/blog')) ?>"><?= e(t('Blog')) ?></a>
       <a class="nl" href="<?= e(url('/developers')) ?>"><?= e(t('API')) ?></a>
       <a class="nl" href="<?= e(url('/verify')) ?>"><?= e(t('Verify a payslip')) ?></a>
-      <?php partial('langswitch'); ?>
+      
       <?php partial('themetoggle'); ?>
       <?php if ($cu = current_user()): ?>
         <a class="btn btn-dark btn-sm dash-btn" href="<?= e(url(home_for($cu))) ?>" aria-label="<?= e(t('Open dashboard')) ?>"><?= icon('dashboard', 16) ?><span class="lbl"><?= e(t('Open dashboard')) ?></span></a>

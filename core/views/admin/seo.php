@@ -7,7 +7,7 @@ $og = setting('seo_og_image');
   <div class="row"><a class="btn btn-light btn-sm" href="<?= e(url('/sitemap.xml')) ?>" target="_blank">sitemap.xml</a><a class="btn btn-light btn-sm" href="<?= e(url('/robots.txt')) ?>" target="_blank">robots.txt</a><a class="btn btn-light btn-sm" href="<?= e(url('/llms.txt')) ?>" target="_blank">llms.txt</a></div>
 </div>
 
-<div class="alert alert-info"><?= icon('check-circle') ?><div><?= e(t('Already automatic: unique titles and descriptions, canonical URLs, English/Bangla hreflang, Open Graph and Twitter cards, JSON-LD schema (Organization, WebSite, SoftwareApplication, FAQPage, BreadcrumbList, TechArticle), XML sitemap, robots.txt with AI crawler rules, and llms.txt. Fields below are optional overrides.')) ?></div></div>
+<div class="alert alert-info"><?= icon('check-circle') ?><div><?= e(t('Already automatic: unique titles and descriptions, canonical URLs, Open Graph and Twitter cards, JSON-LD schema (Organization, WebSite, SoftwareApplication, FAQPage, BreadcrumbList, TechArticle), XML sitemap, robots.txt with AI crawler rules, and llms.txt. Fields below are optional overrides.')) ?></div></div>
 
 <form method="post" action="<?= e(url('/admin/seo')) ?>" enctype="multipart/form-data">
   <?= csrf_field() ?>
@@ -15,7 +15,6 @@ $og = setting('seo_og_image');
     <div class="card"><div class="card-body">
       <div class="fieldset-title"><?= e(t('Site defaults')) ?></div>
       <div class="field"><label class="label"><?= e(t('Default meta description (English)')) ?></label><textarea class="textarea" name="seo_default_description" maxlength="300" rows="3"><?= e($v('seo_default_description')) ?></textarea><span class="hint"><?= e(t('Aim for 140–160 characters.')) ?></span></div>
-      <div class="field"><label class="label"><?= e(t('Default meta description (Bangla)')) ?></label><textarea class="textarea" name="seo_default_description_bn" maxlength="300" rows="3"><?= e($v('seo_default_description_bn')) ?></textarea></div>
       <div class="field"><label class="label"><?= e(t('Social share image')) ?></label>
         <div class="row" style="gap:14px"><img src="<?= e(og_image_url()) ?>" alt="" style="width:160px;border-radius:10px;border:1px solid var(--line)"><input class="input" type="file" name="og_image" accept="image/png,image/jpeg" style="padding-top:9px;flex:1;min-width:180px"></div>
         <span class="hint"><?= e(t('PNG or JPG, 1200 × 630 px. A default branded image is used if empty.')) ?></span>
@@ -41,8 +40,8 @@ $og = setting('seo_og_image');
       <?php foreach ($pages as $key => $label): ?>
         <tr>
           <td><b><?= e($label) ?></b><div class="small muted"><?= e(SEO_PAGES[$key]) ?></div></td>
-          <td style="min-width:240px"><input class="input" name="seo_<?= e($key) ?>_title" value="<?= e($v("seo_{$key}_title")) ?>" maxlength="90" placeholder="English"><input class="input" style="margin-top:6px" name="seo_<?= e($key) ?>_title_bn" value="<?= e($v("seo_{$key}_title_bn")) ?>" maxlength="90" placeholder="বাংলা"></td>
-          <td style="min-width:300px"><input class="input" name="seo_<?= e($key) ?>_description" value="<?= e($v("seo_{$key}_description")) ?>" maxlength="300" placeholder="English"><input class="input" style="margin-top:6px" name="seo_<?= e($key) ?>_description_bn" value="<?= e($v("seo_{$key}_description_bn")) ?>" maxlength="300" placeholder="বাংলা"></td>
+          <td style="min-width:240px"><input class="input" name="seo_<?= e($key) ?>_title" value="<?= e($v("seo_{$key}_title")) ?>" maxlength="90"></td>
+          <td style="min-width:300px"><input class="input" name="seo_<?= e($key) ?>_description" value="<?= e($v("seo_{$key}_description")) ?>" maxlength="300"></td>
         </tr>
       <?php endforeach; ?>
       </tbody>

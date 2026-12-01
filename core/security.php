@@ -85,10 +85,8 @@ function start_secure_session(): void
         $age = $now - (int)($_SESSION['_born'] ?? $now);
         $fp = $_SESSION['_ua'] ?? '';
         if ($idle > SESSION_IDLE || $age > SESSION_ABSOLUTE || !hash_equals($fp, ua_fingerprint())) {
-            $lang = $_SESSION['lang'] ?? null;
             $_SESSION = [];
             session_regenerate_id(true);
-            if ($lang) $_SESSION['lang'] = $lang;
             $_SESSION['_flash'][] = ['type' => 'info', 'msg' => 'Your session expired. Please sign in again.'];
         }
     }

@@ -20,7 +20,7 @@
   </aside>
   <main class="auth-main" id="main" tabindex="-1">
     <div class="auth-box">
-      <div class="row between" style="margin-bottom:28px"><span></span><span class="row" style="gap:8px"><?php partial('themetoggle'); ?><?php partial('langswitch'); ?></span></div>
+      <div class="row between" style="margin-bottom:28px"><span></span><span class="row" style="gap:8px"><?php partial('themetoggle'); ?></span></div>
       <?= $content ?>
     </div>
   </main>

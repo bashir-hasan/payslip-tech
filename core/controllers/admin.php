@@ -138,11 +138,10 @@ function admin_seo_save(): void
 {
     require_role('admin');
     $txt = fn($k, $max = 300) => mb_substr(trim(strip_tags((string)input($k))), 0, $max) ?: null;
-    foreach (['seo_default_description', 'seo_default_description_bn'] as $k) set_setting($k, $txt($k, 300));
+    foreach (['seo_default_description'] as $k) set_setting($k, $txt($k, 300));
     foreach (array_keys(SEO_PAGES) as $page) {
         foreach (['title' => 90, 'description' => 300] as $f => $max) {
             set_setting("seo_{$page}_{$f}", $txt("seo_{$page}_{$f}", $max));
-            set_setting("seo_{$page}_{$f}_bn", $txt("seo_{$page}_{$f}_bn", $max));
         }
     }
     set_setting('seo_twitter', ltrim((string)$txt('seo_twitter', 40), '@') ?: null);
@@ -245,7 +244,6 @@ function admin_fields_save(): void
         $fields[] = [
             'key' => $key,
             'label' => $label,
-            'label_bn' => mb_substr(trim(strip_tags((string)input('label_bn'))), 0, 60),
             'type' => $type,
             'options' => $type === 'select' ? mb_substr(trim(strip_tags((string)input('options'))), 0, 500) : '',
             'on_payslip' => (bool)input('on_payslip'),

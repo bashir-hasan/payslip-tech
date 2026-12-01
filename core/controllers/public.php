@@ -34,22 +34,16 @@ function public_whats_new(): void
     ]);
 }
 
-function public_lang(string $l): void
-{
-    set_lang($l);
-    if ($u = current_user()) db_update('users', ['lang' => $l], 'id = ?', [$u['id']]);
-    back('/');
-}
 
 function public_verify_form(): void
 {
     render('public/verify', [
         'title' => t('Verify a payslip'),
         'seo_page' => 'verify',
-        'description' => t('Check if a payslip from a Bangladeshi employer is genuine. Scan the QR code or enter the payslip code to see the original figures. Free, no account needed.'),
+        'description' => t('Check if a payslip from any employer is genuine. Scan the QR code or enter the payslip code to see the original figures. Free, no account needed.'),
         'code' => strtoupper((string)input('code')),
         'jsonld' => [
-            ['@type' => 'WebPage', 'name' => t('Verify a payslip'), 'url' => canonical_url('/verify'), 'description' => t('Free online payslip verification for Bangladesh.'), 'isPartOf' => ['@id' => site_origin() . '/#website']],
+            ['@type' => 'WebPage', 'name' => t('Verify a payslip'), 'url' => canonical_url('/verify'), 'description' => t('Free online payslip verification.'), 'isPartOf' => ['@id' => site_origin() . '/#website']],
             jsonld_breadcrumb([[site_name(), '/'], [t('Verify a payslip'), '/verify']]),
         ],
     ]);
@@ -145,7 +139,7 @@ function public_developers(): void
     render('public/developers', [
         'title' => t('Verification API'),
         'seo_page' => 'developers',
-        'description' => t('Free JSON API to verify Bangladeshi payslips issued on PaySlip.tech. One GET request returns valid, revoked, tampered or not_found with the original figures.'),
+        'description' => t('Free JSON API to verify payslips issued on PaySlip.tech. One GET request returns valid, revoked, tampered or not_found with the original figures.'),
         'jsonld' => [
             ['@type' => 'TechArticle', 'headline' => 'PaySlip.tech Verification API', 'url' => canonical_url('/developers'), 'about' => 'Payslip verification API', 'proficiencyLevel' => 'Beginner', 'publisher' => ['@id' => site_origin() . '/#organization']],
             jsonld_breadcrumb([[site_name(), '/'], [t('Verification API'), '/developers']]),

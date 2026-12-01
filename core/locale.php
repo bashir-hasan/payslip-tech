@@ -22,7 +22,7 @@ const CURRENCIES = [
     'AED' => ['AED ', 'Dirhams', 'Fils', 'intl'],
     'SAR' => ['SAR ', 'Riyals', 'Halalas', 'intl'],
     'MYR' => ['RM ', 'Ringgit', 'Sen', 'intl'],
-    'BDT' => ['৳', 'Taka', 'Paisa', 'sa'],
+    'BDT' => ['Tk ', 'Taka', 'Paisa', 'sa'],
     'INR' => ['₹', 'Rupees', 'Paise', 'sa'],
     'PKR' => ['Rs ', 'Rupees', 'Paisa', 'sa'],
     'LKR' => ['Rs ', 'Rupees', 'Cents', 'sa'],
@@ -111,25 +111,25 @@ function default_country(): string
 /** Resolved line labels for a company (preset + its own overrides). */
 function company_labels(array $c): array
 {
-    $presetKey = countries()[$c['country'] ?? 'BD'][2] ?? 'global';
+    $presetKey = countries()[$c['country'] ?? 'US'][2] ?? 'global';
     $labels = label_presets()[$presetKey] ?? label_presets()['global'];
     $custom = json_decode((string)($c['labels'] ?? ''), true) ?: [];
     foreach ($custom as $k => $v) if (isset($labels[$k]) && trim((string)$v) !== '') $labels[$k] = mb_substr(trim((string)$v), 0, 60);
     return $labels;
 }
 
-/** Label for a line on a payslip; translated to Bangla only when it is a built-in English label. */
+/** Label for a line on a payslip; as set by the company. */
 function line_label(array $labels, string $key, string $lang): string
 {
     $l = $labels[$key] ?? $key;
-    return $lang === 'bn' ? t($l, 'bn') : $l;
+    return $l;
 }
 
 /* ---------------- Money ---------------- */
 
 function currency_context(?string $set = null): string
 {
-    static $cur = 'BDT';
+    static $cur = 'USD';
     if ($set !== null && isset(CURRENCIES[$set])) $cur = $set;
     return $cur;
 }
@@ -141,8 +141,5 @@ function currency_symbol(?string $cur = null): string
 
 function payment_methods_for(?string $country): array
 {
-    $all = payment_methods();
-    if ($country === 'BD') return $all;
-    unset($all['bkash'], $all['nagad'], $all['rocket']);
-    return $all;
+    return payment_methods();
 }

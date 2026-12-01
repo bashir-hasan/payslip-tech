@@ -53,7 +53,7 @@
     });
     $$('button, a.btn').forEach(function (b) {
       if (b.getAttribute('aria-label') || (b.textContent || '').trim()) return;
-      var name = b.getAttribute('title') || (b.hasAttribute('data-close') ? (document.documentElement.lang === 'bn' ? 'বন্ধ করুন' : 'Close') : '');
+      var name = b.getAttribute('title') || (b.hasAttribute('data-close') ? 'Close' : '');
       if (name) b.setAttribute('aria-label', name);
     });
     $$('pre').forEach(function (pr) { if (!pr.hasAttribute('tabindex')) { pr.setAttribute('tabindex', '0'); pr.setAttribute('role', 'region'); pr.setAttribute('aria-label', 'Code example'); } });
@@ -178,7 +178,7 @@
       if (m.id && m.id <= lastId) return; if (m.id) lastId = m.id;
       var who = m.from === 'visitor' ? 'me' : 'bot';
       var el = document.createElement('div'); el.className = 'msg ' + who;
-      el.innerHTML = '<div class="bubble">' + esc(m.text) + (m.link ? '<br><a href="' + esc(m.link) + '">→ ' + (document.documentElement.lang === 'bn' ? 'দেখুন' : 'Open') + '</a>' : '') + (m.from === 'agent' ? '' : '') + '</div>';
+      el.innerHTML = '<div class="bubble">' + esc(m.text) + (m.link ? '<br><a href="' + esc(m.link) + '">→ ' + 'Open' + '</a>' : '') + (m.from === 'agent' ? '' : '') + '</div>';
       body.appendChild(el); body.scrollTop = body.scrollHeight;
     };
     var setChips = function (list) {

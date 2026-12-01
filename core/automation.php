@@ -60,7 +60,7 @@ function run_automation(?string $today = null): array
         // Never act on a month whose pay day had already passed when automation was switched on
         if (!empty($a['enabled_at']) && $payDate < substr((string)$a['enabled_at'], 0, 10)) continue;
         $owner = db_one("SELECT * FROM users WHERE company_id = ? AND role = 'employer' AND status = 'active' ORDER BY id LIMIT 1", [$c['id']]);
-        currency_context($c['currency'] ?? 'BDT');
+        currency_context($c['currency'] ?? 'USD');
         $run = db_one('SELECT * FROM payroll_runs WHERE company_id = ? AND period = ?', [$c['id'], $period]);
         $label = period_label($period, 'en');
 
@@ -73,6 +73,7 @@ function run_automation(?string $today = null): array
                 array_unshift($a['log'], ['at' => now(), 'msg' => $msg]);
                 log_activity((int)$c['id'], 'Auto payroll: ' . $msg);
                 $out[] = "#{$c['id']} {$c['name']}: $msg";
+                chat_notify($c, "Draft payroll for $label is ready for review.", abs_url('/app/payroll/' . $res));
                 if ($a['notify'] && $owner && $today < $payDate) {
                     send_mail($owner['email'], "Review $label payroll before " . date('j M', strtotime($payDate)) . ' — ' . $c['name'],
                         "Hello {$owner['name']},\n\nYour $label payroll draft is ready. Add any bonus, overtime, advances or unpaid days before " . date('j F', strtotime($payDate)) . ($a['auto_finalize'] ? ", when payslips will be issued and emailed automatically." : '.'),

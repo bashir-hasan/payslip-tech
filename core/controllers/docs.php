@@ -53,6 +53,7 @@ function emp_document_update(string $id): void
             redirect('/app/documents');
         }
         db_update('documents', ['status' => 'revoked', 'revoked_at' => now(), 'revoke_reason' => $reason], 'id = ?', [$d['id']]);
+        watch_notify((string)$d['code'], 'payslip.revoked', ['reason' => $reason]);
         log_activity((int)$c['id'], 'Revoked document ' . $d['code']);
         flash('success', sprintf(t('%s revoked. Verifiers will now see it as revoked.'), $d['code']));
     }
@@ -72,7 +73,7 @@ function document_view(string $code): void
     $d['snapshot'] = json_decode((string)$d['snapshot'], true) ?: [];
     currency_context(snapshot_currency($d['snapshot']));
     $company = db_one('SELECT * FROM companies WHERE id = ?', [$d['company_id']]);
-    $L = in_array(input('lang'), ['en', 'bn'], true) ? (string)input('lang') : ($company['payslip_lang'] ?? 'en');
+    $L = 'en';
     render('app/document_doc', ['title' => doc_type_label($d['type']) . ' ' . $d['code'], 'd' => $d, 'L' => $L, 'u' => $u, 'branding' => shows_branding($company)], null);
 }
 

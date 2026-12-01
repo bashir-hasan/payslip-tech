@@ -3,6 +3,17 @@
 function changelog(): array
 {
     return [
+        ['2.3.0', '2026-12-02', 'Write API, signed offline verification, messaging and open core', [
+            'Write API: create and update employees, create and finalise payroll runs with scoped API keys (read, write, payroll).',
+            'Zapier and Make friendly: subscribe to events with REST hooks and get sample payloads.',
+            'Signed offline verification: every genuine payslip has an Ed25519-signed bundle and a public key set. Verify in the browser or with the command-line tool.',
+            'Lender alerts: watch a payslip code and get a signed webhook if it is revoked. Embeddable verified badge.',
+            'Messaging with your own accounts: payslip links by WhatsApp or SMS (Twilio), payroll approval from Telegram, Slack notifications.',
+            'Ask your payroll and an HR letter writer, using your own AI key. Names never leave your server.',
+            'Export files for QuickBooks, Xero, Wise batch payments and mobile money batches.',
+            'English only and worldwide: generic mobile-money payments, US demo company, USD default.',
+            'MIT open core with source-available commercial modules, plus a test suite and CI.',
+        ]],
         ['2.2.0', '2026-12-02', 'Automation: API keys, webhooks, bulk verify and AI review', [
             'Bulk verification API: check up to 50 codes in one request, free for lenders and HR teams.',
             'Check a payslip file: upload a PDF or a photo of the QR code and we find and verify the code.',

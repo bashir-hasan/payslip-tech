@@ -12,7 +12,7 @@ function company_weekend(array $c): array
 {
     $w = trim((string)($c['weekend'] ?? ''));
     if ($w === '') {
-        $w = match ($c['country'] ?? 'BD') {
+        $w = match ($c['country'] ?? 'US') {
             'BD' => '5',
             'AE', 'SA', 'QA', 'KW', 'BH', 'OM', 'EG', 'JO' => '5,6',
             'NP' => '6',

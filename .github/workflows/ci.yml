@@ -13,3 +13,5 @@ jobs:
           php-version: ${{ matrix.php }}
       - name: PHP syntax check
         run: find . -name '*.php' -not -path './uploads/*' -print0 | xargs -0 -n1 php -l > /dev/null
+      - name: Tests
+        run: php tests/run.php

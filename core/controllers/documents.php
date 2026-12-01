@@ -35,7 +35,7 @@ function payslip_view(string $code): void
     $company = db_one('SELECT * FROM companies WHERE id = ?', [$p['company_id']]);
     currency_context(snapshot_currency($p['snapshot']));
     $p['branding'] = shows_branding($company);
-    $docLang = in_array(input('lang'), ['en', 'bn'], true) ? (string)input('lang') : ($company['payslip_lang'] ?? 'en');
+    $docLang = 'en';
     render('app/payslip_doc', ['title' => 'Payslip ' . ($p['code'] ?? 'Draft'), 'p' => $p, 'L' => $docLang, 'u' => $u], null);
 }
 
@@ -44,7 +44,7 @@ function me_home(): void
     $u = require_role('employee');
     $e = db_one('SELECT e.*, c.name AS company_name, c.logo, c.currency FROM employees e JOIN companies c ON c.id = e.company_id WHERE e.id = ?', [$u['employee_id']]);
     if (!$e) abort(403);
-    currency_context($e['currency'] ?? 'BDT');
+    currency_context($e['currency'] ?? 'USD');
     $slips = db_all("SELECT p.*, r.period, (SELECT COUNT(*) FROM verifications v WHERE v.payslip_id = p.id) AS checks FROM payslips p JOIN payroll_runs r ON r.id = p.run_id WHERE p.employee_id = ? AND p.status IN ('issued','revoked') ORDER BY r.period DESC", [$e['id']]);
     render('me/home', ['title' => t('My payslips'), 'nav' => 'me', 'e' => $e, 'slips' => $slips], 'app');
 }

@@ -61,7 +61,7 @@ function payslip_custom_values(array $emp): array
         if (empty($f['on_payslip'])) continue;
         $v = trim((string)($vals[$f['key']] ?? ''));
         if ($v === '') continue;
-        $out[] = ['label' => $f['label'], 'label_bn' => $f['label_bn'] ?? '', 'type' => $f['type'], 'value' => $v];
+        $out[] = ['label' => $f['label'], 'type' => $f['type'], 'value' => $v];
     }
     return $out;
 }
@@ -92,8 +92,8 @@ function employee_snapshot(array $emp, array $company): array
             'signatory_title' => $company['signatory_title'],
             'signature_img' => $company['signature_img'] ?? null,
             'stamp_img' => $company['stamp_img'] ?? null,
-            'country' => $company['country'] ?? 'BD',
-            'currency' => $company['currency'] ?? 'BDT',
+            'country' => $company['country'] ?? 'US',
+            'currency' => $company['currency'] ?? 'USD',
             'labels' => company_labels($company),
         ],
         'hv' => 2,
@@ -201,7 +201,7 @@ function log_verification(array $res, string $channel, ?string $verifierType = n
 
 function snapshot_currency(array $snap): string
 {
-    return $snap['company']['currency'] ?? 'BDT';
+    return $snap['company']['currency'] ?? 'USD';
 }
 
 function snapshot_labels(array $snap): array
@@ -297,6 +297,7 @@ function payroll_finalize_run(array $c, array $run): int
     foreach (db_all("SELECT p.code, p.gross, p.net, e.id AS employee_id, e.emp_code, e.name FROM payslips p JOIN employees e ON e.id = p.employee_id WHERE p.run_id = ? AND p.status = 'issued'", [$run['id']]) as $row) {
         webhook_emit((int)$c['id'], 'payslip.issued', ['code' => $row['code'], 'period' => $run['period'], 'employee' => ['id' => (int)$row['employee_id'], 'employee_id' => $row['emp_code'], 'name' => $row['name']], 'gross' => (float)$row['gross'], 'net' => (float)$row['net'], 'currency' => $c['currency'] ?? null, 'verify_url' => verify_url($row['code'])]);
     }
+    msg_after_finalize($c, db_one('SELECT * FROM payroll_runs WHERE id = ?', [$run['id']]) ?: $run);
     return count($slips);
 }
 

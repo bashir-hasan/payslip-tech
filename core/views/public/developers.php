@@ -78,3 +78,22 @@ curl <?= e($base) ?>PS-7KQM-4XHD?verifier=bank</pre>
     <p>The response has <code>summary</code> (counts of valid, revoked, tampered and not_found) and a <code>results</code> array in the same order, each with the employer, period and employer trust level.</p>
   </div>
 </section>
+
+<section class="section" id="offline" style="padding-top:0">
+  <div class="container" style="max-width:820px">
+    <h2>Signed bundles: verify offline</h2>
+    <p>Every genuine payslip and document has a signed bundle at <code>/v/{CODE}/bundle.json</code>. The payload is canonical JSON (keys sorted, no whitespace, slashes and unicode unescaped; money as strings with 2 decimals), signed with Ed25519. Public keys are at <a href="<?= e(url('/.well-known/payslip-keys.json')) ?>">/.well-known/payslip-keys.json</a>. Keep a copy of the key and you can verify a bundle without contacting us. Revocation can only be checked online.</p>
+    <p>Check one in your browser at <a href="<?= e(url('/verify-offline')) ?>">/verify-offline</a>, or on the command line with <code>php tools/verify-bundle.php bundle.json KEY</code> from the open-source repository.</p>
+  </div>
+</section>
+<section class="section" id="watch" style="padding-top:0">
+  <div class="container" style="max-width:820px">
+    <h2>Revocation alerts and status badge</h2>
+    <p>Lenders and landlords can be told if a payslip they accepted is later revoked. No account needed:</p>
+    <pre class="code"><code>curl -X POST <?= e(site_origin()) ?>/api/v1/watch \
+  -H "Content-Type: application/json" \
+  -d '{"code":"PS-XXXX-XXXX","callback_url":"https://you.example/hook"}'</code></pre>
+    <p>The response includes a signing secret, shown once. When the payslip is revoked we POST a <code>payslip.revoked</code> event to your address, signed in the <code>X-PaySlip-Signature</code> header (HMAC-SHA256 of <code>timestamp.body</code>). Stop watching with <code>DELETE /api/v1/watch/{id}</code> and <code>Authorization: Bearer SECRET</code>.</p>
+    <p>A live status badge for any code, for your own screens: <code>&lt;img src="<?= e(site_origin()) ?>/badge/PS-XXXX-XXXX.svg"&gt;</code></p>
+  </div>
+</section>
