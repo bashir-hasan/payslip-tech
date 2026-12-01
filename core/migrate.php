@@ -5,7 +5,7 @@ declare(strict_types=1);
  * Lightweight automatic database migrations.
  * Runs once per version bump; safe to run repeatedly (every step checks before altering).
  */
-const DB_VERSION = 13;
+const DB_VERSION = 14;
 
 function column_exists(string $table, string $column): bool
 {
@@ -402,6 +402,22 @@ function run_migrations(): void
         db()->exec("UPDATE kb_entries SET answer = REPLACE(answer, ' bKash and Nagad are not supported yet. Most Bangladeshi bank debit cards with international payments switched on work.', '') WHERE answer LIKE '%bKash%'");
         db()->exec("DELETE FROM settings WHERE k LIKE 'seo\\_%\\_bn'");
         db()->exec("DELETE FROM settings WHERE k = 'seo_default_description_bn'");
+    }
+    if ($current < 14) {
+        // Refresh plan feature lists saved before the English-only change (names, prices and limits you set are kept)
+        $saved = json_decode((string)setting('plans', ''), true);
+        if (is_array($saved) && $saved) {
+            foreach (default_plans() as $k => $d) if (isset($saved[$k])) $saved[$k]['features'] = $d['features'];
+            db_exec("REPLACE INTO settings (k, v) VALUES ('plans', ?)", [json_encode($saved, JSON_UNESCAPED_UNICODE)]);
+        }
+        // Replace the old demo company with the international one (only the demo login's own company, never a real customer)
+        $demo = db_one("SELECT id, company_id FROM users WHERE email = 'demo@payslip.tech' AND role = 'employer'");
+        if ($demo && $demo['company_id'] && (int)db_val('SELECT COUNT(*) FROM users WHERE company_id = ?', [$demo['company_id']]) === 1
+            && strpos((string)db_val('SELECT name FROM companies WHERE id = ?', [$demo['company_id']]), 'Brightline') === false) {
+            require_once APP . '/controllers/privacy.php';
+            try { company_erase((int)$demo['company_id']); require_once APP . '/seed.php'; seed_demo(); }
+            catch (Throwable $e) { error_log('demo reseed: ' . $e->getMessage()); }
+        }
     }
     db_exec("REPLACE INTO settings (k, v) VALUES ('db_version', ?)", [(string)DB_VERSION]);
 }

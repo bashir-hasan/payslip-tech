@@ -22,7 +22,7 @@ function feature_names(): array
 {
     return [
         'festival_bonus' => t('One-click festival bonus'), 'payment_file' => t('Bank & mobile-money payment files'), 'whatsapp' => t('Send payslips on WhatsApp'),
-        'paste' => t('Paste from Excel'), 'checks' => t('Checks before issuing'), 'reminders' => t('Pay-day & Labour Act reminders'), 'reports' => t('Reports & Excel exports'),
+        'paste' => t('Paste from Excel'), 'checks' => t('Checks before issuing'), 'reminders' => t('Pay-day & deadline reminders'), 'reports' => t('Reports & Excel exports'),
         'increments' => t('Increments with letters'), 'stamp' => t('Company seal & signature'), 'tax_certificate' => t('Tax deduction certificates'), 'settlement' => t('Final settlement statements'),
     ];
 }

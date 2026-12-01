@@ -3,6 +3,10 @@
 function changelog(): array
 {
     return [
+        ['2.3.1', '2026-12-02', 'Plans and demo company updated', [
+            'Pricing plans no longer mention regional wallets; features now read Bank & mobile-money payment files.',
+            'The demo company is now the international Brightline Studio on existing installs.',
+        ]],
         ['2.3.0', '2026-12-02', 'Write API, signed offline verification, messaging and open core', [
             'Write API: create and update employees, create and finalise payroll runs with scoped API keys (read, write, payroll).',
             'Zapier and Make friendly: subscribe to events with REST hooks and get sample payloads.',
