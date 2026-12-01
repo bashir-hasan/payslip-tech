@@ -11,7 +11,7 @@ Thanks for helping. PaySlip.tech is plain PHP 8.1+ with MySQL/MariaDB and no fra
 ## Guidelines
 
 - One change per pull request, with a short description of what and why.
-- Every user-visible string goes through `t()`; add the Bangla text to `core/lang/bn.php` if you can.
+- Every user-visible string goes through `t()`.
 - Use PDO prepared statements, escape output with `e()`, and keep CSRF protection on every form.
 - Never commit `config.php`, uploads, or real payroll data.
 - Add an entry to `core/changelog.php` for user-facing changes.
