@@ -1,7 +1,7 @@
 ---
 # cPanel Git Version Control deploy: copies the app into the web root.
-# Never touches config.php or uploads/. Edit DEPLOYPATH if your site is not in public_html.
+# Never touches config.php or uploads/. Edit DEPLOYPATH if your site is not in payslip.tech.
 deployment:
   tasks:
-    - export DEPLOYPATH=$HOME/public_html/
+    - export DEPLOYPATH=$HOME/payslip.tech/
     - /usr/bin/rsync -a --exclude='.git' --exclude='.github' --exclude='config.php' --exclude='uploads' --exclude='docs' --exclude='tests' --exclude='*.md' --exclude='.cpanel.yml' ./ $DEPLOYPATH
