@@ -5,3 +5,6 @@ deployment:
   tasks:
     - export DEPLOYPATH=$HOME/payslip.tech/
     - /usr/bin/rsync -a --exclude='.git' --exclude='.github' --exclude='config.php' --exclude='uploads' --exclude='docs' --exclude='tests' --exclude='*.md' --exclude='.cpanel.yml' ./ $DEPLOYPATH
+    - /bin/chmod 755 $DEPLOYPATH
+    - /usr/bin/find $DEPLOYPATH -type d -not -path '*/uploads*' -exec /bin/chmod 755 {} +
+    - /usr/bin/find $DEPLOYPATH -type f -not -path '*/uploads*' -exec /bin/chmod 644 {} +
