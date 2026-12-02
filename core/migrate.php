@@ -280,7 +280,7 @@ function run_migrations(): void
             foreach (default_plans() as $k => $d) if (isset($saved[$k])) { $saved[$k]['features'] = $d['features']; $saved[$k]['team'] = $saved[$k]['team'] ?? $d['team']; }
             db_exec("REPLACE INTO settings (k, v) VALUES ('plans', ?)", [json_encode($saved, JSON_UNESCAPED_UNICODE)]);
         }
-        require_once APP . '/seed.php';
+        if (!function_exists('enrich_demo')) require_once APP . '/seed.php';
         try { enrich_demo(); } catch (Throwable $e) { error_log('enrich_demo: ' . $e->getMessage()); }
     }
     if ($current < 10) {
@@ -416,11 +416,11 @@ function run_migrations(): void
         $demo = db_one("SELECT id, company_id FROM users WHERE email = 'demo@payslip.tech' AND role = 'employer'");
         $dname = $demo && $demo['company_id'] ? (string)db_val('SELECT name FROM companies WHERE id = ?', [$demo['company_id']]) : '';
         if ($dname !== '' && strpos($dname, '(Demo)') !== false && strpos($dname, 'Brightline') === false) {
-            require_once APP . '/controllers/privacy.php';
+            if (!function_exists('company_erase')) require_once APP . '/controllers/privacy.php';
             try {
                 foreach (['api_keys', 'webhooks', 'watches'] as $t) { try { db_exec("DELETE FROM $t WHERE company_id = ?", [$demo['company_id']]); } catch (Throwable $e) {} }
                 company_erase((int)$demo['company_id']);
-                require_once APP . '/seed.php';
+                if (!function_exists('enrich_demo')) require_once APP . '/seed.php';
                 seed_demo();
                 enrich_demo();
             } catch (Throwable $e) {
@@ -431,7 +431,7 @@ function run_migrations(): void
     }
     if ($current < 16) {
         // Fill the demo company's leave, loans, letters and salary history if they are missing (safe to repeat)
-        require_once APP . '/seed.php';
+        if (!function_exists('enrich_demo')) require_once APP . '/seed.php';
         try { enrich_demo(); } catch (Throwable $e) { error_log('enrich_demo: ' . $e->getMessage()); }
     }
     db_exec("REPLACE INTO settings (k, v) VALUES ('db_version', ?)", [(string)DB_VERSION]);
