@@ -28,7 +28,7 @@ ServerSignature Off
 
   # Block hidden files and app internals
   RewriteRule (^|/)\. - [F,L]
-  RewriteRule ^(core/|config\.php|install\.lock|composer\.(json|lock)) - [F,L,NC]
+  RewriteRule ^(core/|tests/|tools/|docs/|error_log|\.cpanel\.yml|config\.php|install\.lock|composer\.(json|lock)) - [F,L,NC]
 
   # Real files (assets, uploads, install.php) are served directly
   RewriteCond %{REQUEST_FILENAME} -f [OR]
