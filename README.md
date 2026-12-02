@@ -16,7 +16,7 @@ Run payroll, issue QR-signed payslips in 20 currencies, and let banks, landlords
 <p align="center">
   <a href="https://github.com/bashir-hasan/payslip-tech/actions"><img src="https://github.com/bashir-hasan/payslip-tech/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/PHP-8.1%2B-777bb4" alt="PHP 8.1+">
-  <img src="https://img.shields.io/badge/version-2.2.0-0b7a70" alt="Version 2.2.0">
+  <img src="https://img.shields.io/badge/version-2.3.4-0b7a70" alt="Version 2.3.4">
   <a href="ROADMAP.md"><img src="https://img.shields.io/badge/roadmap-public-blue" alt="Roadmap"></a>
 </p>
 

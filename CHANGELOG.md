@@ -2,6 +2,14 @@
 
 The same list is public at [payslip.tech/whats-new](https://payslip.tech/whats-new). Newest first.
 
+## 2.3.4
+- Plan feature lists no longer mention regional wallets.
+- Existing installs replace the old demo company with the international Brightline Studio, with leave, loans and letters filled in.
+- Upgrades no longer hit a redeclare error when replacing the demo.
+- `.cpanel.yml` for cPanel Git deploys (keeps config.php and uploads, sets safe permissions).
+- tests, tools, docs, error_log and the deploy file are blocked from the web.
+- New English demo video and refreshed screenshots.
+
 ## 2.3.0
 - Write API with scoped keys (read, write, payroll): create employees, create and finalise payroll runs. REST hooks for Zapier and Make.
 - Signed offline verification (Ed25519 bundles, public keys, browser and CLI verifiers) with a public spec.
